@@ -1,0 +1,6 @@
+{
+  "hubs": ["wss://hub.example/pc-bridge/agent"],
+  "device": "workstation",
+  "token": "replace-with-a-long-random-token",
+  "roots": ["C:/Projects/demo"]
+}

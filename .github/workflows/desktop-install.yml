@@ -1,0 +1,76 @@
+name: Desktop installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['runtime/**', 'LICENSE', '.github/workflows/desktop-install.yml']
+  pull_request:
+    paths: ['runtime/**', 'LICENSE', '.github/workflows/desktop-install.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: runtime/package-lock.json
+      - run: python runtime/build_desktop_bundle.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suzi-connect-desktop-candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  install:
+    name: Install on ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: suzi-connect-desktop-candidate
+          path: ${{ runner.temp }}/suzi-dist
+      - name: Verify checksum and extract the installed extension
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          temp = Path(os.environ["RUNNER_TEMP"])
+          dist = temp / "suzi-dist"
+          bundle, = dist.glob("*.mcpb")
+          digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+          assert (dist / "SHA256SUMS").read_text().split() == [digest, bundle.name]
+          with ZipFile(bundle) as archive:
+              archive.extractall(temp / "SUZI Connect installed")
+      - name: Exercise the installed registration
+        run: node runtime/verify-desktop-bundle.mjs "${{ runner.temp }}/SUZI Connect installed"
+  verified:
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: suzi-connect-desktop-candidate
+          path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suzi-connect-desktop-verified
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90

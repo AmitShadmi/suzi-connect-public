@@ -1,0 +1,16 @@
+{
+  "port": 8731,
+  "local_port": 8732,
+  "clients": {
+    "local-client": {
+      "sha256": "replace-with-the-sha256-hex-of-the-client-key",
+      "roles": ["local"]
+    }
+  },
+  "devices": {
+    "workstation": {
+      "token_sha256": "replace-with-the-sha256-hex-of-the-device-token",
+      "allow_from": ["100.64.0.0/10"]
+    }
+  }
+}

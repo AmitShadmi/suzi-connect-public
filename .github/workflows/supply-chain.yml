@@ -1,0 +1,118 @@
+name: Supply chain and release
+
+# Open-source checks on every change and weekly, and a public-ready release for every v* tag.
+# - osv-scanner (Google): known vulnerabilities in npm and Python dependencies
+# - eslint-plugin-security: risky JavaScript patterns in the runtime
+# - CycloneDX: a parts list (SBOM) of everything the runtime ships
+# - Release: portable ZIP + desktop extension (.mcpb) + SHA256SUMS + SBOM, attached to a GitHub Release
+# The existing Security Scan workflow keeps running trivy and gitleaks.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Dependency vulnerabilities (osv-scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan npm and Python lock files
+        run: |
+          docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:latest scan source -r /src
+
+  code:
+    name: JavaScript security lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: eslint-plugin-security on runtime/src and runtime/bin
+        run: |
+          mkdir -p /tmp/lint && cd /tmp/lint
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund eslint@9 eslint-plugin-security@3 globals@15
+          cp -r "$GITHUB_WORKSPACE/runtime/src" "$GITHUB_WORKSPACE/runtime/bin" .
+          cat > eslint.config.mjs <<'EOF'
+          import security from "eslint-plugin-security";
+          import globals from "globals";
+          export default [
+            { files: ["**/*.js", "**/*.mjs"] },
+            security.configs.recommended,
+            { languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.node },
+              rules: {
+                // A file and shell tool reads paths and keys from its callers by design; insideRoots/realPath guard them.
+                "security/detect-non-literal-fs-filename": "off",
+                "security/detect-object-injection": "off",
+                "security/detect-unsafe-regex": "warn",
+              } },
+          ];
+          EOF
+          npx eslint --max-warnings 5 src bin
+
+  sbom:
+    name: Parts list (CycloneDX SBOM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the SBOM for what the runtime ships
+        run: |
+          npm ci --prefix runtime --ignore-scripts --no-audit --no-fund
+          cd runtime && npx -y @cyclonedx/cyclonedx-npm --omit dev --output-file ../suzi-connect-sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suzi-connect-sbom
+          path: suzi-connect-sbom.cdx.json
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [dependencies, code, sbom]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: suzi-connect-sbom
+          path: release
+      - name: Build the portable ZIP and the desktop extension
+        run: |
+          python tools/portable_release.py build release
+          python runtime/build_desktop_bundle.py release
+          cd release && rm -f SHA256SUMS && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" \
+            --title "SUZI CONNECT $GITHUB_REF_NAME" --generate-notes \
+            $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)

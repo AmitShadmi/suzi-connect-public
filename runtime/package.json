@@ -1,0 +1,37 @@
+{
+  "name": "@suzi-harness/connect",
+  "version": "0.3.0",
+  "description": "SUZI Harness device tools for local stdio clients and paired devices",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AmitShadmi/suzi-connect-public.git",
+    "directory": "runtime"
+  },
+  "bugs": "https://github.com/AmitShadmi/suzi-connect-public/issues",
+  "homepage": "https://github.com/AmitShadmi/suzi-connect-public/blob/main/runtime/README.md",
+  "scripts": {
+    "test": "node --test",
+    "doctor": "node bin/doctor.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "suzi-connect": "bin/connect.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "examples",
+    "server.json",
+    "README.md"
+  ]
+}

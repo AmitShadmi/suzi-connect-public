@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AmitShadmi/suzi-connect-public",
+  "title": "SUZI CONNECT",
+  "description": "Device tools for one local project, or for devices granted by a paired hub. File and command access uses the signed-in user's rights inside the directories configured for that device.",
+  "repository": {
+    "url": "https://github.com/AmitShadmi/suzi-connect-public",
+    "source": "github",
+    "subfolder": "runtime"
+  },
+  "version": "0.3.0"
+}
