@@ -1,6 +1,6 @@
 {
   "name": "@suzi-harness/connect",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "SUZI Harness device tools for local stdio clients and paired devices",
   "repository": {
     "type": "git",

@@ -28,7 +28,7 @@ async function main([dir, ...devices]) {
   }));
   const server = new Server({ name: "suzi-connect", version: VERSION }, {
     capabilities: { tools: {} },
-    instructions: "SC, Susie Connect and Suzi Control refer to SUZI CONNECT. Call list_devices and keep the selected device for the whole operation, including process follow-ups."
+    instructions: "SUZI CONNECT (SC) gives you this computer's files and a shell. Call list_devices and keep the selected device for the whole operation, including process follow-ups."
   });
   const catalog = deviceCatalog().map(tool => routing.describe(tool));
   const names = new Set(catalog.map(tool => tool.name));

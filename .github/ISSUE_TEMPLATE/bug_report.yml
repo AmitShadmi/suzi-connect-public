@@ -1,0 +1,35 @@
+name: Something does not work
+description: Report a problem with SUZI CONNECT
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for trying SUZI CONNECT. Never paste keys, tokens or a hub address into an issue. Security problems: use private reporting (see SECURITY.md)."
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the release file name or `list_devices` (for example 0.4.0)
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: AI app
+      options: [Claude Desktop, Claude (web or phone), ChatGPT, Grok, Claude Code, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The steps, what you asked the AI, and the exact error text.
+    validations:
+      required: true

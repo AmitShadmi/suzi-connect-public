@@ -62,6 +62,19 @@ export function registerDeviceTools(server, { listDevices, invoke }) {
     annotations: { readOnlyHint: true },
   }, async ({ device, ...args }) => { try { const r = await invoke(device, "read_file", args); return text(str(r?.content, 2_000_000)); } catch (e) { return fail(e); } });
 
+  server.registerTool("read_image", {
+    description: "Show a picture (png, jpg, gif or webp, up to 5 MB) from an allowed folder on one of the owner's computers, for example a screenshot.",
+    inputSchema: { device: dev, path: z.string().max(1000) },
+    annotations: { readOnlyHint: true },
+  }, async ({ device, ...args }) => {
+    try {
+      const r = await invoke(device, "read_image", args, 60_000);
+      const mime = ["image/png", "image/jpeg", "image/gif", "image/webp"].includes(r?.mime) ? r.mime : null;
+      if (!mime || typeof r?.data !== "string") return fail("the device did not return a picture (its agent may be older than this tool)");
+      return { content: [{ type: "image", data: r.data, mimeType: mime }, { type: "text", text: `${str(r.path, 500)} (${r.size} bytes)` }] };
+    } catch (e) { return fail(e); }
+  });
+
   server.registerTool("write_file", {
     description: "Write (or append to) a text file in an allowed folder on one of the owner's computers. Some folders are always refused (SSH keys, AppData, PowerShell profiles, pc-bridge's own folder).",
     inputSchema: { device: dev, path: z.string().max(1000), content: z.string(), append: z.boolean().optional() },

@@ -4,7 +4,7 @@ Get the **suzi-connect-desktop-verified** artifact from a successful **Desktop i
 
 ## Desktop extension
 
-In a trusted desktop client that supports MCP Bundles, open the `.mcpb` file in its extension installer and select an existing project folder. Use a client with a compatible Node runtime (22.18 or later). Each installation uses the current user's computer. Choose a working directory such as Documents or Projects. Windows AppData, credential directories and other protected folders refuse file operations. The file tools start in the selected folder. Shell commands run with the current user's OS permissions. To disconnect, disable or remove SUZI CONNECT in that client.
+In a trusted desktop client that supports MCP Bundles, open the `.mcpb` file in its extension installer and select an existing project folder. Claude Desktop includes the Node.js runtime it needs; other clients need Node.js 22.18 or later. Each installation uses the current user's computer. Choose a working directory such as Documents or Projects. Windows AppData, credential directories and other protected folders refuse file operations. The file tools start in the selected folder. Shell commands run with the current user's OS permissions. To disconnect, disable or remove SUZI CONNECT in that client.
 
 ## Other local clients and ChatGPT
 

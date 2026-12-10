@@ -15,13 +15,13 @@ async function connect(t, launcher, args) {
   return client;
 }
 
-test("local stdio works from another cwd with the same eight core tools", async t => {
+test("local stdio works from another cwd with the same nine core tools", async t => {
   const root = await fs.mkdtemp(path.join(process.cwd(), ".suzi-test-project-"));
   let client;
   try {
     client = await connect(t, "local.mjs", [root]);
     const catalog = await client.listTools();
-    assert.equal(catalog.tools.length, 8);
+    assert.equal(catalog.tools.length, 9);
     const call = async (name, args) => {
       try {
         return await client.callTool({ name, arguments: args });
@@ -36,6 +36,15 @@ test("local stdio works from another cwd with the same eight core tools", async 
     assert.equal((await call("read_file", { path: "sample.txt" })).content[0].text, "שלום");
     assert.equal(await fs.readFile(path.join(root, "sample.txt"), "utf8"), "שלום");
     assert.equal((await call("read_file", { path: "../sample.txt" })).isError, true);
+    // read_image (0.4.0): a real 1x1 PNG comes back as an image; text files and paths outside are refused.
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+    await fs.writeFile(path.join(root, "shot.png"), png);
+    const pic = await call("read_image", { path: "shot.png" });
+    assert.equal(pic.content[0].type, "image");
+    assert.equal(pic.content[0].mimeType, "image/png");
+    assert.deepEqual(Buffer.from(pic.content[0].data, "base64"), png);
+    assert.equal((await call("read_image", { path: "sample.txt" })).isError, true);
+    assert.equal((await call("read_image", { path: "../shot.png" })).isError, true);
     assert.equal((await call("list_dir", { device: "other" })).isError, true);
     assert.match((await call("run_command", { command: "echo suzi-ok", timeout_ms: 20000 })).content[0].text, /exit 0[\s\S]*suzi-ok/);
     const host = await call("run_command", { command: "hostname", timeout_ms: 20000 });

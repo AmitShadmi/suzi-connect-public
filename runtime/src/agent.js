@@ -17,6 +17,8 @@ import { VERSION } from "./version.mjs";
 export { VERSION };
 const MAX_OUT = 100_000;      // characters of command output sent back
 const MAX_READ = 1_000_000;   // bytes per file read (text only)
+const MAX_IMAGE = 5_000_000;  // bytes per picture (read_image)
+const IMAGE_TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp" };
 const PROCESS_ACTIVE_LIMIT = 4;
 const PROCESS_RETAIN_LIMIT = 20;
 const PROCESS_OUTPUT_LIMIT = 120_000;
@@ -224,6 +226,17 @@ export function makeHandlers(cfg) {
     return { path: f, size: st.size, content: buf.toString("utf8") };
   }
 
+  // A picture (screenshot, chart, photo) for the AI app to look at. Same folder rules as read_file.
+  async function read_image({ path: p }) {
+    const f = needRoot(p);
+    const mime = IMAGE_TYPES[path.extname(f).toLowerCase()];
+    if (!mime) throw new Error(`not a picture this tool can show (png, jpg, gif, webp): ${p}`);
+    const st = await fs.stat(f);
+    if (!st.isFile()) throw new Error(`not a file: ${p}`);
+    if (st.size > MAX_IMAGE) throw new Error(`picture is too big to show here (${st.size} bytes, limit ${MAX_IMAGE})`);
+    return { path: f, size: st.size, mime, data: (await fs.readFile(f)).toString("base64") };
+  }
+
   async function write_file({ path: p, content = "", append = false }) {
     if (typeof content !== "string") throw new Error("content must be text");
     const f = needRoot(p);
@@ -250,7 +263,7 @@ export function makeHandlers(cfg) {
     return { device: cfg.device, platform: process.platform, hostname: os.hostname(), roots, version: VERSION };
   }
 
-  return { run_command, start_process, read_process_output, stop_process, read_file, write_file, list_dir, info, closeSessions };
+  return { run_command, start_process, read_process_output, stop_process, read_file, read_image, write_file, list_dir, info, closeSessions };
 }
 
 export function startAgent(cfg) {

@@ -22,7 +22,7 @@ async function main([root]) {
       if (target !== undefined && target !== device) throw new Error("Select the local device from list_devices.");
       return handlers[tool](args);
     }
-  }, "SC, Susie Connect and Suzi Control refer to SUZI CONNECT. This stdio installation serves the local device. Relative file paths start in the configured project directory.");
+  }, "SUZI CONNECT (SC) gives you this computer's files and a shell. This stdio installation serves the local device. Relative file paths start in the configured project directory.");
   server.server.onclose = () => handlers.closeSessions();
   await server.connect(new StdioServerTransport());
 }

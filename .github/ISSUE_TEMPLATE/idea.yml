@@ -1,0 +1,15 @@
+name: Idea or request
+description: Something SUZI CONNECT should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do with your AI app that you cannot do now?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example
+      description: What you would ask the AI, and what a good result looks like.

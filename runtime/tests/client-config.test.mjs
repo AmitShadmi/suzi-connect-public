@@ -17,7 +17,7 @@ test("generated registration starts a client with a project path containing spac
     assert.deepEqual(registration.args.slice(1), ["local", root]);
     assert.ok(Object.keys(registration.env || {}).every(key => key === "PSModulePath"));
     await client.connect(new StdioClientTransport(registration));
-    assert.equal((await client.listTools()).tools.length, 8);
+    assert.equal((await client.listTools()).tools.length, 9);
   } finally {
     await client.close();
     await fs.rm(root, { recursive: true, force: true });

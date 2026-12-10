@@ -20,8 +20,31 @@ def build(destination):
         "name": "suzi-connect",
         "display_name": "SUZI CONNECT",
         "version": package["version"],
-        "description": "Connect your desktop MCP client to a project on this computer.",
-        "author": {"name": "SUZI CONNECT contributors"},
+        "description": "Give Claude safe hands on your computer: files, pictures and commands inside the folder you choose.",
+        "long_description": (
+            "SUZI CONNECT lets Claude work on your own computer: list and read files, write files, look at pictures "
+            "and screenshots, and run commands, starting in the project folder you choose. File tools refuse paths "
+            "outside that folder and key or profile folders. Commands run with your own user rights, like a terminal; "
+            "formatting a disk or shutting the computer down needs an extra confirmation. Open source (ISC)."
+        ),
+        "author": {"name": "SUZI CONNECT contributors", "url": "https://github.com/AmitShadmi/suzi-connect-public"},
+        "homepage": "https://github.com/AmitShadmi/suzi-connect-public",
+        "repository": {"type": "git", "url": "https://github.com/AmitShadmi/suzi-connect-public"},
+        "support": "https://github.com/AmitShadmi/suzi-connect-public/issues",
+        "license": "ISC",
+        "icon": "icon.png",
+        "keywords": ["files", "shell", "terminal", "commands", "screenshots", "desktop"],
+        "tools": [
+            {"name": "list_devices", "description": "Show this computer and the folder SUZI CONNECT may use"},
+            {"name": "list_dir", "description": "List a folder"},
+            {"name": "read_file", "description": "Read a text file"},
+            {"name": "read_image", "description": "Look at a picture or screenshot"},
+            {"name": "write_file", "description": "Write or append to a text file"},
+            {"name": "run_command", "description": "Run a command (PowerShell on Windows, bash elsewhere)"},
+            {"name": "start_process", "description": "Start a longer command in the background"},
+            {"name": "read_process_output", "description": "Read new output from a background command"},
+            {"name": "stop_process", "description": "Stop a background command"},
+        ],
         "server": {
             "type": "node",
             "entry_point": "bin/connect.mjs",
@@ -56,6 +79,7 @@ def build(destination):
         for name in ("package.json", "package-lock.json", "DESKTOP-INSTALL.md"):
             shutil.copyfile(RUNTIME / name, stage / name)
         shutil.copyfile(RUNTIME.parent / "LICENSE", stage / "LICENSE")
+        shutil.copyfile(RUNTIME / "icon.png", stage / "icon.png")
         # Stage only the runtime modules. Owner integrations, credentials and worktrees
         # are separate from the local distribution.
         for folder in ("bin", "src"):

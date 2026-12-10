@@ -2,6 +2,15 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.4.0 — 2026-12-10
+
+First version prepared for public use (AmitShadmi/suzi-connect-public-public).
+
+- New `read_image` tool: the AI app can look at pictures and screenshots (png, jpg, gif, webp up to 5 MB) inside the allowed folders.
+- Desktop extension: icon, plain description, tool list, homepage, support link and license in the manifest, so Claude Desktop shows what it is before you install.
+- Install guide: no separate Node.js install for Claude Desktop; the second install route (Settings > Extensions > Advanced settings > Install Extension...); clearer safety notes.
+- Neutral server instructions for any AI app.
+
 ## Unreleased
 
 - Hub `disconnected` rows in `events.jsonl` now say why a device dropped: `reason` is `heartbeat` (stopped answering pings: sleep, lost Wi-Fi), `closed` (the agent or network closed the socket) or `hub_stopped`, plus the WebSocket close `code`, the device `ip` and `online_s` (seconds connected). Additive fields only; a replaced login still writes its `replaced` row.

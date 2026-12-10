@@ -42,6 +42,7 @@ Discovery uses the tool definitions shipped with this build, so an offline hub c
 | --- | --- |
 | `list_devices` | Device IDs, availability and advertised project roots |
 | `list_dir`, `read_file`, `write_file` | Project files and text |
+| `read_image` | A picture (png, jpg, gif, webp up to 5 MB), for example a screenshot |
 | `run_command` | Output, exit status and an MCP error flag on failure |
 | `start_process`, `read_process_output`, `stop_process` | A bounded session on one selected device |
 
