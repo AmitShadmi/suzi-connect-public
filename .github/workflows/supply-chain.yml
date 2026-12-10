@@ -24,7 +24,7 @@ jobs:
     name: Dependency vulnerabilities (osv-scanner)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Scan npm and Python lock files
@@ -35,10 +35,10 @@ jobs:
     name: JavaScript security lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: eslint-plugin-security on runtime/src and runtime/bin
@@ -68,17 +68,17 @@ jobs:
     name: Parts list (CycloneDX SBOM)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build the SBOM for what the runtime ships
         run: |
           npm ci --prefix runtime --ignore-scripts --no-audit --no-fund
           cd runtime && npx -y @cyclonedx/cyclonedx-npm --omit dev --output-file ../suzi-connect-sbom.cdx.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: suzi-connect-sbom
           path: suzi-connect-sbom.cdx.json
@@ -93,7 +93,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Which version to publish
@@ -105,15 +105,15 @@ jobs:
           else tag="v$(node -p "require('./runtime/package.json').version")"; fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "go=no" >> "$GITHUB_OUTPUT"; echo "$tag already released"
           else echo "go=yes" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.ver.outputs.go == 'yes'
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.ver.outputs.go == 'yes'
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.ver.outputs.go == 'yes'
         with:
           name: suzi-connect-sbom
