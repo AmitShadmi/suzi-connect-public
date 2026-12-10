@@ -103,12 +103,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: suzi-connect-sbom
-          path: release
+          path: sbom
       - name: Build the portable ZIP and the desktop extension
         run: |
-          python tools/portable_release.py build release
-          python runtime/build_desktop_bundle.py release
-          cd release && rm -f SHA256SUMS && sha256sum * > SHA256SUMS && cat SHA256SUMS
+          python tools/portable_release.py build dist-zip
+          python runtime/build_desktop_bundle.py dist-desktop
+          mkdir release
+          cp dist-zip/suzi-connect-portable.zip dist-desktop/*.mcpb sbom/suzi-connect-sbom.cdx.json release/
+          cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
