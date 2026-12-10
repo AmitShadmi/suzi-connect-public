@@ -85,7 +85,9 @@ jobs:
 
   release:
     name: Publish the release
-    if: startsWith(github.ref, 'refs/tags/v')
+    # A v* tag publishes that tag. A push to main publishes the version in runtime/package.json
+    # once, when no release with that number exists yet (so bumping the version is all a release needs).
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: [dependencies, code, sbom]
     runs-on: ubuntu-latest
     permissions:
@@ -94,17 +96,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Which version to publish
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"
+          else tag="v$(node -p "require('./runtime/package.json').version")"; fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "go=no" >> "$GITHUB_OUTPUT"; echo "$tag already released"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.ver.outputs.go == 'yes'
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
+        if: steps.ver.outputs.go == 'yes'
         with:
           node-version: 22
       - uses: actions/download-artifact@v4
+        if: steps.ver.outputs.go == 'yes'
         with:
           name: suzi-connect-sbom
           path: sbom
       - name: Build the portable ZIP and the desktop extension
+        if: steps.ver.outputs.go == 'yes'
         run: |
           python tools/portable_release.py build dist-zip
           python runtime/build_desktop_bundle.py dist-desktop
@@ -112,9 +127,11 @@ jobs:
           cp dist-zip/suzi-connect-portable.zip dist-desktop/*.mcpb sbom/suzi-connect-sbom.cdx.json release/
           cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Create the GitHub Release
+        if: steps.ver.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" \
-            --title "SUZI CONNECT $GITHUB_REF_NAME" --generate-notes \
-            $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "SUZI CONNECT $TAG" --generate-notes \
+            $([[ "$TAG" == *-* ]] && echo --prerelease)
