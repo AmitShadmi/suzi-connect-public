@@ -476,7 +476,8 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
       if (now !== lastLen) { lastLen = now; quietSince = Date.now(); }
       if (s.done) { reason = "process_exit"; break; }
       // Python, node and many shells print their prompt on stderr, so look at both.
-      if (wait_for_prompt && (PROMPT.test(s.stdout.slice(-200)) || PROMPT.test(s.stderr.slice(-200)))) { reason = "prompt"; break; }
+      // Only output that arrived after this input counts: an older prompt still in the buffer must not end the wait.
+      if (wait_for_prompt && (PROMPT.test(s.stdout.slice(fromOut).slice(-200)) || PROMPT.test(s.stderr.slice(fromErr).slice(-200)))) { reason = "prompt"; break; }
       if (!wait_for_prompt && now > fromOut + fromErr) { reason = "output"; break; }
       if (now > fromOut + fromErr && Date.now() - quietSince > 1500) { reason = "quiet"; break; }
     }
