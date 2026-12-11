@@ -2,6 +2,10 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.5.1 - 2026-12-11
+
+- `list_processes` works on macOS (its `ps` has no `--sort`).
+
 ## 0.5.0 - 2026-12-11
 
 Everything Desktop Commander does, with the same tool names and inputs.

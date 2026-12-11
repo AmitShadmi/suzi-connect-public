@@ -502,10 +502,11 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
     return new Promise((resolve, reject) => {
       const [bin, args] = WIN
         ? ["powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Get-Process | Sort-Object CPU -Descending | Select-Object -First 300 Id,ProcessName,@{n='CPU';e={[math]::Round($_.CPU,1)}},@{n='MemMB';e={[math]::Round($_.WorkingSet64/1MB,1)}} | Format-Table -AutoSize | Out-String -Width 200"]]
-        : ["ps", ["-eo", "pid,pcpu,pmem,rss,comm,args", "--sort=-pcpu"]];
+        : ["ps", ["-axo", "pid,pcpu,pmem,rss,args"]]; // the same flags work on Linux and macOS; sorted below
       execFile(bin, args, { maxBuffer: 5_000_000, windowsHide: true, timeout: 20_000 }, (e, out) => {
         if (e && !out) return reject(new Error(`could not list processes: ${e.message}`));
-        const ls = lines(String(out)).filter(Boolean);
+        let ls = lines(String(out)).filter(Boolean);
+        if (!WIN && ls.length > 1) ls = [ls[0], ...ls.slice(1).sort((a, b) => (Number(b.trim().split(/\s+/)[1]) || 0) - (Number(a.trim().split(/\s+/)[1]) || 0))];
         resolve(ls.slice(0, 301).map((l) => l.slice(0, 220)).join("\n") + (ls.length > 301 ? `\n[${ls.length - 301} more not shown]` : ""));
       });
     });
