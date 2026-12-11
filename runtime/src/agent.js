@@ -4,6 +4,7 @@
 // Config: see examples/agent.example.json. roots are the only folders the file tools may use.
 import { WebSocket } from "ws";
 import { spawn } from "node:child_process";
+import { makeDcTools } from "./dc-tools.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -72,11 +73,11 @@ export function windowsArgs(command) {
 
 // Windows PowerShell 5.1 needs its built-in module directory when the stdio
 // client omits PSModulePath. PowerShell 7 computes its own version-specific defaults.
-function spawnCommand(bin, args, cwd) {
+function spawnCommand(bin, args, cwd, stdin = false) {
   const env = WIN && bin === POWERSHELL && !process.env.PSModulePath
     ? { ...process.env, PSModulePath: path.join(SYSTEM32, "WindowsPowerShell", "v1.0", "Modules") }
     : process.env;
-  return spawn(bin, args, { cwd, env, windowsHide: true, detached: !WIN, stdio: ["ignore", "pipe", "pipe"] });
+  return spawn(bin, args, { cwd, env, windowsHide: true, detached: !WIN, stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"] });
 }
 
 // Stop the command and everything it started.
@@ -115,6 +116,8 @@ export function makeHandlers(cfg) {
   const sessions = new Map();
   const validateCommand = (command, cwd, timeout_ms, confirm) => {
     if (typeof command !== "string" || !command) throw new Error("command is required");
+    const stopWord = dc?.blocked(command);
+    if (stopWord) throw new Error(`"${stopWord}" is on this computer's blockedCommands list (get_config shows it; set_config_value changes it)`);
     assertConfirmed(command, confirm);
     const dir = needRoot(cwd || roots[0]);
     const [bin, args] = WIN ? [SHELL, windowsArgs(command)] : ["/bin/bash", ["-lc", command]];
@@ -145,9 +148,9 @@ export function makeHandlers(cfg) {
     pruneSessions();
     if ([...sessions.values()].filter((s) => !s.done).length >= PROCESS_ACTIVE_LIMIT)
       throw new Error("too many running process sessions (maximum four)");
-    const child = spawnCommand(bin, args, dir);
+    const child = spawnCommand(bin, args, dir, true);
     const sessionId = randomUUID();
-    const session = { child, id: sessionId, pid: child.pid || null, stdout: "", stderr: "", outCursor: 0, errCursor: 0,
+    const session = { child, id: sessionId, command, startedAt: Date.now(), pid: child.pid || null, stdout: "", stderr: "", outCursor: 0, errCursor: 0,
       truncated: { stdout: false, stderr: false }, done: false, completedAt: 0, exit: null, timed_out: false, timer: null };
     sessions.set(sessionId, session);
     function append(stream, fragment) {
@@ -179,8 +182,17 @@ export function makeHandlers(cfg) {
       timed_out: session.timed_out, truncated: { ...session.truncated } };
   }
 
-  async function read_process_output({ session_id }) {
-    const s = getSession(session_id);
+  async function read_process_output({ session_id, pid, offset, length }) {
+    const s = session_id ? getSession(session_id) : [...sessions.values()].find((x) => x.pid === Number(pid));
+    if (!s) throw new Error(`no session ${session_id || `with PID ${pid}`}; list_sessions shows them`);
+    if (offset !== undefined) {
+      // Desktop Commander style: page through the whole output by line (negative offset = last lines).
+      const all = s.stdout.split(/\r?\n/), lim = Math.max(1, Number(length) || 1000);
+      const from = Number(offset) < 0 ? Math.max(0, all.length + Number(offset)) : Math.min(Number(offset) || 0, all.length);
+      const part = Number(offset) < 0 ? all.slice(from) : all.slice(from, from + lim);
+      return { session_id: s.id, pid: s.pid, running: !s.done, exit: s.done ? s.exit : null, stdout: part.join("\n"), stderr: s.stderr.slice(-4000),
+        lines: { from, shown: part.length, total: all.length } };
+    }
     // First output was already returned by start_process; consume only the NEW text.
     const fromOut = s.outCursor, fromErr = s.errCursor;
     const stdout = s.stdout.slice(fromOut, fromOut + PROCESS_READ_LIMIT);
@@ -263,7 +275,17 @@ export function makeHandlers(cfg) {
     return { device: cfg.device, platform: process.platform, hostname: os.hostname(), roots, version: VERSION };
   }
 
-  return { run_command, start_process, read_process_output, stop_process, read_file, read_image, write_file, list_dir, info, closeSessions };
+  const dc = makeDcTools({ cfg: { ...cfg, version: VERSION, onRootsChanged: (r) => realRoots.splice(0, realRoots.length, ...r.map((x) => realPath(x))) }, roots, needRoot, sessions, getSession, killTree, read_image });
+  const base = { run_command, start_process, read_process_output, stop_process, read_image, list_dir, ...dc.handlers };
+  // Every tool call is counted for get_usage_stats / get_recent_tool_calls (kept on this computer only).
+  const all = {};
+  for (const [name, fn] of Object.entries(base)) {
+    all[name] = async (args = {}) => {
+      try { const r = await fn(args); dc.record(name, args, true, typeof r === "string" ? r : r?.text ?? r?.stdout ?? ""); return r; }
+      catch (e) { dc.record(name, args, false, e?.message); throw e; }
+    };
+  }
+  return { ...all, info, closeSessions };
 }
 
 export function startAgent(cfg) {

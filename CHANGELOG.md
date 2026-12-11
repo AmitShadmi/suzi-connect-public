@@ -2,6 +2,17 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.5.0 - 2026-12-11
+
+Everything Desktop Commander does, with the same tool names and inputs.
+
+- Files: `read_file` pages by line (negative offset reads the end), reads PDF, Excel, Word, pictures and web pages; `read_multiple_files`; `write_file` with rewrite and append; `edit_block` with exact counts and a near-miss difference; `create_directory`, `list_directory` with depth, `move_file`, `get_file_info`.
+- PDF: `write_pdf` makes PDFs from markdown (HTML, CSS and SVG through Edge or Chrome) and deletes or inserts pages.
+- Search: `start_search`, `get_more_search_results`, `stop_search`, `list_searches`, by file name or inside files (Excel too).
+- Programs: `interact_with_process` types into Python, Node, shells and database consoles; `list_sessions`, `force_terminate`, `list_processes`, `kill_process`.
+- Settings and history: `get_config`, `set_config_value` (blockedCommands, allowedDirectories, line limits), `get_usage_stats`, `get_recent_tool_calls`.
+- Short plain-text answers to save tokens. Format libraries load only when needed. No known vulnerabilities in the added libraries.
+
 ## 0.4.0 — 2026-12-10
 
 First version prepared for public use (AmitShadmi/suzi-connect-public-public).

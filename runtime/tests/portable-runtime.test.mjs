@@ -15,13 +15,13 @@ async function connect(t, launcher, args) {
   return client;
 }
 
-test("local stdio works from another cwd with the same nine core tools", async t => {
+test("local stdio works from another cwd with the same tool list as Desktop Commander plus device selection", async t => {
   const root = await fs.mkdtemp(path.join(process.cwd(), ".suzi-test-project-"));
   let client;
   try {
     client = await connect(t, "local.mjs", [root]);
     const catalog = await client.listTools();
-    assert.equal(catalog.tools.length, 9);
+    assert.equal(catalog.tools.length, 29);
     const call = async (name, args) => {
       try {
         return await client.callTool({ name, arguments: args });

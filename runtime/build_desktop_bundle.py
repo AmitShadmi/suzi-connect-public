@@ -12,6 +12,19 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 RUNTIME = Path(__file__).resolve().parent
 
 
+def catalog_tools():
+    """The tool list shown in the app, read from the same definitions the server registers."""
+    node = shutil.which("node")
+    if not node:
+        raise SystemExit("node is needed to read the tool list")
+    script = (
+        "import('./src/device-tools.js').then(m => console.log(JSON.stringify(m.deviceCatalog().map(t => "
+        "({ name: t.name, description: t.description.split(/(?<=[.:])\\s/)[0].slice(0, 160) })))))"
+    )
+    out = subprocess.run([node, "--input-type=module", "-e", script], cwd=RUNTIME, check=True, capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
 def build(destination):
     destination.mkdir(parents=True, exist_ok=True)
     package = json.loads((RUNTIME / "package.json").read_text(encoding="utf-8"))
@@ -20,12 +33,13 @@ def build(destination):
         "name": "suzi-connect",
         "display_name": "SUZI CONNECT",
         "version": package["version"],
-        "description": "Give Claude safe hands on your computer: files, pictures and commands inside the folder you choose.",
+        "description": "Desktop Commander's tools, open source: files, search, editing, PDF, Excel, Word, programs and commands on your computer.",
         "long_description": (
-            "SUZI CONNECT lets Claude work on your own computer: list and read files, write files, look at pictures "
-            "and screenshots, and run commands, starting in the project folder you choose. File tools refuse paths "
-            "outside that folder and key or profile folders. Commands run with your own user rights, like a terminal; "
-            "formatting a disk or shutting the computer down needs an extra confirmation. Open source (ISC)."
+            "SUZI CONNECT lets Claude work on your own computer with the same tools as Desktop Commander: read files "
+            "by page (text, pictures, PDF, Excel, Word, web pages), write and edit them, make PDFs, search by name or "
+            "content, run commands, and type into programs such as Python or a database console. File tools stay in the "
+            "folder you choose and refuse key and profile folders. Commands run with your own user rights, like a "
+            "terminal; formatting a disk or shutting the computer down needs an extra confirmation. Open source (ISC)."
         ),
         "author": {"name": "SUZI CONNECT contributors", "url": "https://github.com/AmitShadmi/suzi-connect-public"},
         "homepage": "https://github.com/AmitShadmi/suzi-connect-public",
@@ -33,18 +47,8 @@ def build(destination):
         "support": "https://github.com/AmitShadmi/suzi-connect-public/issues",
         "license": "ISC",
         "icon": "icon.png",
-        "keywords": ["files", "shell", "terminal", "commands", "screenshots", "desktop"],
-        "tools": [
-            {"name": "list_devices", "description": "Show this computer and the folder SUZI CONNECT may use"},
-            {"name": "list_dir", "description": "List a folder"},
-            {"name": "read_file", "description": "Read a text file"},
-            {"name": "read_image", "description": "Look at a picture or screenshot"},
-            {"name": "write_file", "description": "Write or append to a text file"},
-            {"name": "run_command", "description": "Run a command (PowerShell on Windows, bash elsewhere)"},
-            {"name": "start_process", "description": "Start a longer command in the background"},
-            {"name": "read_process_output", "description": "Read new output from a background command"},
-            {"name": "stop_process", "description": "Stop a background command"},
-        ],
+        "keywords": ["files", "shell", "terminal", "search", "pdf", "excel", "desktop-commander"],
+        "tools": catalog_tools(),
         "server": {
             "type": "node",
             "entry_point": "bin/connect.mjs",
@@ -117,6 +121,9 @@ def build(destination):
                     if not item.is_file():
                         continue
                     if item == stage / "node_modules/.package-lock.json":
+                        continue
+                    # Source maps and type declarations are not run; leaving them out keeps the download small.
+                    if item.name.endswith((".map", ".d.ts", ".d.mts", ".d.cts")):
                         continue
                     info = ZipInfo(item.relative_to(stage).as_posix())
                     info.create_system = 3

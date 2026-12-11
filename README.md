@@ -2,9 +2,9 @@
 
 [![Release](https://img.shields.io/github/v/release/AmitShadmi/suzi-connect-public)](../../releases/latest) [![Checks](https://github.com/AmitShadmi/suzi-connect-public/actions/workflows/supply-chain.yml/badge.svg)](../../actions/workflows/supply-chain.yml) [![License: ISC](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
 
-Give your AI app safe hands on your own computer. SUZI CONNECT is an open-source MCP server: Claude, ChatGPT, Grok
-and other AI apps can list your folders, read and write files, and run commands on your machine, inside the folder
-you choose.
+Give your AI app hands on your own computer. SUZI CONNECT is an open-source MCP server with the same tools as
+Desktop Commander: Claude, ChatGPT, Grok and other AI apps can read, write, edit and search your files (text, PDF,
+Excel, Word, pictures), make PDFs, run commands and type into programs like Python, inside the folder you choose.
 
 ## Install (Claude Desktop, one minute)
 
@@ -23,13 +23,23 @@ That's it. Nothing else to install: Claude Desktop already includes the Node.js 
 
 ## What it can do
 
+The same tools, names and inputs as [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP), so
+anything you already ask Desktop Commander to do works here too.
+
 | Tool | What it does |
 |---|---|
-| `list_devices` | Shows the computer and the folder it may use |
-| `list_dir`, `read_file`, `write_file` | Files inside the folder you chose |
-| `read_image` | Look at a picture or screenshot (png, jpg, gif, webp) |
+| `read_file` | Reads a file by page (or the last lines, like `tail`): text, pictures, PDF, Excel, Word, or a web page |
+| `read_multiple_files` | Reads several files at once |
+| `write_file`, `edit_block` | Writes or appends; replaces exact text, with a clear difference when it is a near miss; Excel cells too |
+| `write_pdf` | Makes a PDF from markdown (HTML, CSS, SVG), or deletes and inserts pages |
+| `list_directory`, `create_directory`, `move_file`, `get_file_info` | Folders, moves, renames, file details |
+| `start_search`, `get_more_search_results`, `stop_search`, `list_searches` | Finds files by name or by what is inside them |
 | `run_command` | Runs a command (PowerShell on Windows, bash on macOS and Linux) |
-| `start_process`, `read_process_output`, `stop_process` | Long-running commands |
+| `start_process`, `interact_with_process`, `read_process_output`, `force_terminate`, `list_sessions` | Starts programs and types into them: Python, Node, shells, database consoles |
+| `list_processes`, `kill_process` | Running processes, and stopping one |
+| `get_config`, `set_config_value` | Settings such as blocked commands and allowed folders |
+| `get_usage_stats`, `get_recent_tool_calls` | What ran recently, kept on your computer only |
+| `list_devices` | Shows the computer and the folder it may use |
 
 ## Safety
 

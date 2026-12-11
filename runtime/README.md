@@ -41,10 +41,21 @@ Discovery uses the tool definitions shipped with this build, so an offline hub c
 | Operation | Result |
 | --- | --- |
 | `list_devices` | Device IDs, availability and advertised project roots |
-| `list_dir`, `read_file`, `write_file` | Project files and text |
-| `read_image` | A picture (png, jpg, gif, webp up to 5 MB), for example a screenshot |
+| `read_file` | Text by line pages (`offset`, `length`, negative `offset` = last lines), pictures, PDF text by page, Excel as a JSON 2D array (`sheet`, `range`), Word paragraphs, or a web address (`isUrl`) |
+| `read_multiple_files` | Several files at once; one failed file does not stop the rest |
+| `write_file` | Write (`mode` rewrite) or add to the end (`mode` append); Excel from a JSON 2D array |
+| `write_pdf` | A PDF from markdown (HTML, CSS and SVG through Edge or Chrome), or pages deleted and inserted into a copy of an existing PDF |
+| `edit_block` | Replace exact text (old string, new string, expected number of replacements); a near miss shows the difference; Excel cell ranges |
+| `create_directory`, `list_directory`, `move_file`, `get_file_info` | Folders, `[DIR]`/`[FILE]` listings with `depth`, moves and renames, size, dates, line counts and Excel sheets |
+| `start_search`, `get_more_search_results`, `stop_search`, `list_searches` | Background search by file name or inside files (also inside Excel), paged results |
 | `run_command` | Output, exit status and an MCP error flag on failure |
-| `start_process`, `read_process_output`, `stop_process` | A bounded session on one selected device |
+| `start_process`, `interact_with_process`, `read_process_output`, `force_terminate`, `list_sessions` | Programs and REPLs (python, node, shells, database consoles) you can type into and read from |
+| `list_processes`, `kill_process` | Every running process on the computer, and stopping one by PID |
+| `get_config`, `set_config_value` | Settings: `blockedCommands`, `defaultShell`, `allowedDirectories`, `fileReadLineLimit`, `fileWriteLineLimit`, `telemetryEnabled` |
+| `get_usage_stats`, `get_recent_tool_calls` | Counts per tool and the last 50 calls, kept on this computer only |
+| `list_dir`, `read_image`, `stop_process` | Older names kept so apps that learned them keep working |
+
+These are the same tools, names and inputs as Desktop Commander, plus `list_devices` to pick a computer when you connect more than one.
 
 ## Troubleshooting
 
