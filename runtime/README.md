@@ -41,11 +41,11 @@ Discovery uses the tool definitions shipped with this build, so an offline hub c
 | Operation | Result |
 | --- | --- |
 | `list_devices` | Device IDs, availability and advertised project roots |
-| `read_file` | Text by line pages (`offset`, `length`, negative `offset` = last lines), pictures, PDF text by page, Excel as a JSON 2D array (`sheet`, `range`), Word paragraphs, or a web address (`isUrl`) |
+| `read_file` | Text by line pages (`offset`, `length`, negative `offset` = last lines), pictures, PDF text by page, Excel as a JSON 2D array (`sheet`, `range`), Word as an outline or its raw XML, or a web address (`isUrl`) |
 | `read_multiple_files` | Several files at once; one failed file does not stop the rest |
 | `write_file` | Write (`mode` rewrite) or add to the end (`mode` append); Excel from a JSON 2D array |
 | `write_pdf` | A PDF from markdown (HTML, CSS and SVG through Edge or Chrome), or pages deleted and inserted into a copy of an existing PDF |
-| `edit_block` | Replace exact text (old string, new string, expected number of replacements); a near miss shows the difference; Excel cell ranges |
+| `edit_block` | Replace exact text (old string, new string, expected number of replacements); a near miss shows the difference; Word XML (body, headers, footers); Excel cell ranges |
 | `create_directory`, `list_directory`, `move_file`, `get_file_info` | Folders, `[DIR]`/`[FILE]` listings with `depth`, moves and renames, size, dates, line counts and Excel sheets |
 | `start_search`, `get_more_search_results`, `stop_search`, `list_searches` | Background search by file name or inside files (also inside Excel), paged results |
 | `run_command` | Output, exit status and an MCP error flag on failure |

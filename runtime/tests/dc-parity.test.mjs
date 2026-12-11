@@ -171,3 +171,42 @@ test("read_multiple_files: text and pictures together; one bad path does not sto
   assert.match(r.text, /--- a.txt ---\nalpha/); assert.match(r.text, /--- missing.txt ---\nError/);
   assert.ok(r.content.some((c) => c.type === "image" && c.mimeType === "image/png"));
 });
+
+test("Word (.docx): outline, raw XML by line, edit_block on the XML (body, then header), packed back valid", async (t) => {
+  const { call, root } = await setup(t);
+  const { zipSync, unzipSync, strToU8, strFromU8 } = await import("fflate");
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>` +
+    `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Quarterly report</w:t></w:r></w:p>` +
+    `<w:p><w:r><w:t xml:space="preserve">Revenue grew </w:t></w:r><w:r><w:t>12%</w:t></w:r></w:p>` +
+    `<w:p/>` +
+    `<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Region</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Sales</w:t></w:r></w:p></w:tc></w:tr>` +
+    `<w:tr><w:tc><w:p><w:r><w:t>North</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>100</w:t></w:r></w:p></w:tc></w:tr></w:tbl>` +
+    `<w:sectPr/></w:body></w:document>`;
+  const header = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${W}><w:p><w:r><w:t>Draft</w:t></w:r></w:p></w:hdr>`;
+  const types = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>`;
+  await fs.writeFile(path.join(root, "r.docx"), zipSync({ "[Content_Types].xml": strToU8(types), "word/document.xml": strToU8(doc), "word/header1.xml": strToU8(header) }));
+
+  const outline = (await call("read_file", { path: "r.docx" })).text;
+  assert.match(outline, /\[0\] \(Heading1\) Quarterly report/);
+  assert.match(outline, /\[1\] Revenue grew 12%/);
+  assert.ok(!/\[2\]/.test(outline), "empty paragraph left out, numbering kept");
+  assert.match(outline, /\[3\] table 2x2\n {4}\| Region \| Sales \|\n {4}\| North \| 100 \|/);
+  const xml = (await call("read_file", { path: "r.docx", offset: 1, length: 8 })).text;
+  assert.match(xml, /^\[word\/document\.xml lines 1-8 of \d+\]/);
+  assert.match(xml, /\n {8}<w:pStyle w:val="Heading1"\/>/, "one tag per line, indented");
+
+  assert.match((await call("edit_block", { file_path: "r.docx", old_string: "<w:t>12%</w:t>", new_string: "<w:t>15%</w:t>" })).text, /1 edit to word\/document\.xml/);
+  assert.match((await call("edit_block", { file_path: "r.docx", old_string: "<w:t>Draft</w:t>", new_string: "<w:t>Final</w:t>" })).text, /word\/header1\.xml/);
+  const many = await call("edit_block", { file_path: "r.docx", old_string: "<w:p>", new_string: "<w:p>" });
+  assert.ok(many.isError && /expected 1 occurrence/.test(many.text));
+  const near = await call("edit_block", { file_path: "r.docx", old_string: "<w:t>Quarterly reprot</w:t>", new_string: "x" });
+  assert.ok(near.isError && /Closest/.test(near.text), near.text);
+
+  assert.match((await call("read_file", { path: "r.docx" })).text, /\[1\] Revenue grew 15%/);
+  const files = unzipSync(new Uint8Array(await fs.readFile(path.join(root, "r.docx"))));
+  assert.equal(Object.keys(files)[0], "[Content_Types].xml");
+  const back = strFromU8(files["word/document.xml"]);
+  assert.equal(back, doc.replace("12%", "15%"), "packed back byte for byte, only the edit changed");
+  assert.match(strFromU8(files["word/header1.xml"]), /<w:t>Final<\/w:t>/);
+});

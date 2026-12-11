@@ -64,7 +64,7 @@ export function registerDeviceTools(server, { listDevices, invoke }) {
 
   // ---------- files ----------
   server.registerTool("read_file", {
-    description: "Read a file or a web address. Text: line pages with offset (0-based; negative = last N lines, like tail) and length (default 1000 lines). Pictures (png, jpg, gif, webp) are shown. PDF: text by page (offset/length = pages). Excel (.xlsx, .xlsm): a JSON 2D array; sheet = name or index, range like A1:D100. Word (.docx): numbered paragraphs. isUrl (or an http(s) address) reads from the web.",
+    description: "Read a file or a web address. Text: line pages with offset (0-based; negative = last N lines, like tail) and length (default 1000 lines). Pictures (png, jpg, gif, webp) are shown. PDF: text by page (offset/length = pages). Excel (.xlsx, .xlsm): a JSON 2D array; sheet = name or index, range like A1:D100. Word (.docx): an outline of paragraphs and tables with their index; with offset 1 or more, the raw XML one tag per line (edit it with edit_block). isUrl (or an http(s) address) reads from the web.",
     inputSchema: { device: dev, path: P, offset: z.number().optional(), length: z.number().optional(), isUrl: z.boolean().optional(), sheet: z.string().optional(), range: z.string().optional() },
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async ({ device, ...args }) => {
@@ -99,7 +99,7 @@ export function registerDeviceTools(server, { listDevices, invoke }) {
     { path: P, content: z.union([z.string(), z.array(z.object({ type: z.enum(["insert", "delete"]), pageIndex: z.number().optional(), pageIndexes: z.array(z.number()).optional(), markdown: z.string().optional(), sourcePdfPath: z.string().optional() }))]), outputPath: P.optional() },
     { destructiveHint: true }, { timeout: 120_000 });
 
-  tool("edit_block", "Replace text in a file: old_string -> new_string. By default old_string must appear exactly once (give 1-3 lines of surrounding text); for more set expected_replacements to the exact count. A near miss shows the difference as common{-in file-}{+in old_string+}. Excel: range like \"Sheet1!A1:C3\" and content as a 2D array.",
+  tool("edit_block", "Replace text in a file: old_string -> new_string. By default old_string must appear exactly once (give 1-3 lines of surrounding text); for more set expected_replacements to the exact count. A near miss shows the difference as common{-in file-}{+in old_string+}. Word (.docx): old_string is XML copied from read_file with offset 1 (body first, then headers and footers); the file is packed back as a valid .docx. Excel: range like \"Sheet1!A1:C3\" and content as a 2D array.",
     { file_path: P, old_string: z.string().optional(), new_string: z.string().optional(), expected_replacements: z.number().optional(), range: z.string().optional(), content: z.any().optional() },
     { destructiveHint: true }, { timeout: 60_000 });
 

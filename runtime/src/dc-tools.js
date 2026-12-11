@@ -197,15 +197,10 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
   }
 
   async function readDocx(f, offset, length) {
-    const mammoth = (await import("mammoth")).default;
-    const { value } = await mammoth.extractRawText({ path: f });
-    const paras = value.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-    if (Number(offset) > 0 || length) {
-      const from = Number(offset) < 0 ? Math.max(0, paras.length + Number(offset)) : Number(offset) || 0;
-      const lim = Number(length) || config.fileReadLineLimit;
-      return paras.slice(from, from + lim).map((p, i) => `[${from + i}] ${p}`).join("\n");
-    }
-    return `[Word document: ${plural(paras.length, "paragraph")}]\n` + paras.map((p, i) => `[${i}] ${p}`).join("\n");
+    const { openDocx, docxOutline, docxXmlPage } = await import("./docx.js");
+    const files = openDocx(await fs.readFile(f));
+    // Like Desktop Commander: no offset (or 0) = outline; any other offset = raw XML, offset 1 = line 1.
+    return Number(offset) ? docxXmlPage(files, offset, length, config.fileReadLineLimit) : docxOutline(files);
   }
 
   async function read_file({ path: p, offset = 0, length, isUrl = false, sheet, range }) {
@@ -289,6 +284,19 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
     }
     if (typeof old_string !== "string" || !old_string) throw new Error("old_string is required");
     if (typeof new_string !== "string") throw new Error("new_string is required");
+    if (ext === ".docx") {
+      const { openDocx, saveDocx, docxReplace, docxBodyPretty } = await import("./docx.js");
+      const files = openDocx(await fs.readFile(f));
+      const want = Math.max(1, Number(expected_replacements) || 1);
+      const done = docxReplace(files, old_string, new_string, want);
+      if (!done) {
+        const near = closest(docxBodyPretty(files), old_string);
+        throw new Error(near ? `no exact match in the document XML. Closest (${Math.round(near.similarity * 100)}% similar):\n${charDiff(near.text, old_string)}\nRead the XML with read_file offset 1 and copy the fragment exactly.`
+          : "no match in the document, headers or footers. Read the XML with read_file offset 1 and copy the fragment exactly.");
+      }
+      await fs.writeFile(f, saveDocx(files));
+      return `Successfully applied ${plural(done.count, "edit")} to ${done.part} in ${f}`;
+    }
     const raw = await fs.readFile(f, "utf8");
     const crlf = raw.includes("\r\n") && !old_string.includes("\r\n");
     const text = crlf ? raw.replace(/\r\n/g, "\n") : raw;

@@ -9,8 +9,9 @@ Excel, Word, pictures), make PDFs, run commands and type into programs like Pyth
 ## Install (Claude Desktop, one minute)
 
 1. Download **`suzi-connect-<version>-desktop.mcpb`** from the [latest release](../../releases/latest).
-2. Double-click it. If nothing opens: in Claude Desktop go to **Settings > Extensions > Advanced settings >
-   Install Extension...** and pick the file.
+2. In Claude Desktop open **Settings > Extensions > Advanced settings > Install Extension...**, pick the file and click
+   **Install**. (Double-clicking the file works only where your computer opens `.mcpb` files with Claude Desktop; on
+   Windows it usually asks which app to use, so use the Settings route.)
 3. Choose the folder it may work in, for example a projects folder (not your whole drive).
 4. In a new chat, ask: *"Use SUZI CONNECT to list the files in my folder."*
 
@@ -30,7 +31,7 @@ anything you already ask Desktop Commander to do works here too.
 |---|---|
 | `read_file` | Reads a file by page (or the last lines, like `tail`): text, pictures, PDF, Excel, Word, or a web page |
 | `read_multiple_files` | Reads several files at once |
-| `write_file`, `edit_block` | Writes or appends; replaces exact text, with a clear difference when it is a near miss; Excel cells too |
+| `write_file`, `edit_block` | Writes or appends; replaces exact text, with a clear difference when it is a near miss; Word and Excel too |
 | `write_pdf` | Makes a PDF from markdown (HTML, CSS, SVG), or deletes and inserts pages |
 | `list_directory`, `create_directory`, `move_file`, `get_file_info` | Folders, moves, renames, file details |
 | `start_search`, `get_more_search_results`, `stop_search`, `list_searches` | Finds files by name or by what is inside them |

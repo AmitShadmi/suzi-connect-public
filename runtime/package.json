@@ -1,6 +1,6 @@
 {
   "name": "@suzi-harness/connect",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "SUZI Harness device tools for local stdio clients and paired devices",
   "repository": {
     "type": "git",
@@ -17,7 +17,7 @@
   "dependencies": {
     "@e965/xlsx": "^0.20.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "mammoth": "^1.13.1",
+    "fflate": "^0.8.4",
     "marked": "^18.4.1",
     "pdf-lib": "^1.17.1",
     "unpdf": "^3.0.0",

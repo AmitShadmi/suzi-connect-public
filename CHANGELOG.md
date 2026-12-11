@@ -2,6 +2,12 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.6.0 - 2026-12-11
+
+- Word like Desktop Commander: `read_file` shows a `.docx` as an outline of paragraphs and tables, or with an offset as its raw XML one tag per line; `edit_block` edits that XML (body, then headers and footers) and packs a valid `.docx` back, changing nothing else.
+- Install guide: on Windows, install through Claude Desktop's Settings; double-clicking a `.mcpb` file usually opens Windows' "Open with" window.
+- Word reading no longer needs the mammoth library; a small zip library (fflate) does it.
+
 ## 0.5.2 - 2026-12-11
 
 - `write_pdf` finds a Playwright browser on any platform (ARM Linux too), so HTML, CSS and non-Latin text render there.
