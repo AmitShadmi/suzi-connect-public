@@ -90,7 +90,7 @@ test("search: file names and content, paging, stop, list", async (t) => {
   const files = id((await call("start_search", { path: root, pattern: "*.js" })).text);
   await new Promise((r) => setTimeout(r, 400));
   const fr = (await call("get_more_search_results", { sessionId: files })).text;
-  assert.match(fr, /src\/auth\.js/); assert.ok(!fr.includes("node_modules"), "node_modules skipped like DC");
+  assert.match(fr, /src[\\/]auth\.js/); assert.ok(!fr.includes("node_modules"), "node_modules skipped like DC");
   const content = id((await call("start_search", { path: root, pattern: "toast.error('test')", searchType: "content", literalSearch: true, contextLines: 1 })).text);
   await new Promise((r) => setTimeout(r, 400));
   const cr = (await call("get_more_search_results", { sessionId: content })).text;

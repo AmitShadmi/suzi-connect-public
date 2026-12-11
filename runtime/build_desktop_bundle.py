@@ -12,8 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 RUNTIME = Path(__file__).resolve().parent
 
 
-def catalog_tools():
-    """The tool list shown in the app, read from the same definitions the server registers."""
+def catalog_tools(where):
+    """The tool list shown in the app, read from the same definitions the server registers (needs its packages installed)."""
     node = shutil.which("node")
     if not node:
         raise SystemExit("node is needed to read the tool list")
@@ -21,7 +21,7 @@ def catalog_tools():
         "import('./src/device-tools.js').then(m => console.log(JSON.stringify(m.deviceCatalog().map(t => "
         "({ name: t.name, description: t.description.split(/(?<=[.:])\\s/)[0].slice(0, 160) })))))"
     )
-    out = subprocess.run([node, "--input-type=module", "-e", script], cwd=RUNTIME, check=True, capture_output=True, text=True)
+    out = subprocess.run([node, "--input-type=module", "-e", script], cwd=where, check=True, capture_output=True, text=True)
     return json.loads(out.stdout)
 
 
@@ -48,7 +48,6 @@ def build(destination):
         "license": "ISC",
         "icon": "icon.png",
         "keywords": ["files", "shell", "terminal", "search", "pdf", "excel", "desktop-commander"],
-        "tools": catalog_tools(),
         "server": {
             "type": "node",
             "entry_point": "bin/connect.mjs",
@@ -106,6 +105,7 @@ def build(destination):
             cwd=stage,
             check=True,
         )
+        manifest["tools"] = catalog_tools(stage)
         (stage / "manifest.json").write_bytes(
             (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
         )

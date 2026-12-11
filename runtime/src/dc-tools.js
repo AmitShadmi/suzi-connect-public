@@ -58,6 +58,7 @@ function closest(content, needle) {
 
 function globToRegExp(glob, ignoreCase) {
   const parts = String(glob).split("|").map((g) => "^" + g.trim().replace(/[.+^${}()[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+  // eslint-disable-next-line security/detect-non-literal-regexp -- built from an escaped file-name pattern
   return new RegExp(parts.join("|"), ignoreCase ? "i" : "");
 }
 
@@ -171,9 +172,10 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
   };
   const sheetSize = (XLSX, ws) => { if (!ws?.["!ref"]) return { rows: 0, cols: 0 }; const r = XLSX.utils.decode_range(ws["!ref"]); return { rows: r.e.r + 1, cols: r.e.c + 1 }; };
   const parseRange = (range) => {
-    const m = String(range || "").replace(/^.*!/, "").match(/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/i);
-    if (!m) throw new Error(`range must look like A1:D100, got "${range}"`);
-    return m[3] ? `${m[1]}${m[2]}:${m[3]}${m[4]}` : `${m[1]}${m[2]}`;
+    const raw = String(range || ""), cells = raw.slice(raw.lastIndexOf("!") + 1).split(":");
+    const ok = cells.length <= 2 && cells.every((c) => /^[A-Z]{1,3}\d{1,7}$/i.test(c));
+    if (!ok) throw new Error(`range must look like A1:D100, got "${range}"`);
+    return cells.map((c) => c.toUpperCase()).join(":");
   };
   const rowsOf = (XLSX, ws, range) => XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true, ...(range ? { range } : {}) })
     .map((row) => row.map((v) => (v instanceof Date ? v.toISOString() : v)));
@@ -363,7 +365,9 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     let nameRe, contentRe;
     if (searchType === "files") {
+      // eslint-disable-next-line security/detect-non-literal-regexp -- the search pattern is the caller's own, as in Desktop Commander
       nameRe = /[*?]/.test(pattern) && !literalSearch ? globToRegExp(pattern, ignoreCase) : new RegExp(literalSearch || !/[\\^$+{}()[\]|]/.test(pattern) ? esc(pattern) : pattern, ignoreCase ? "i" : "");
+    // eslint-disable-next-line security/detect-non-literal-regexp -- the search pattern is the caller's own, as in Desktop Commander
     } else contentRe = new RegExp(literalSearch ? esc(pattern) : pattern, ignoreCase ? "i" : "");
     const filter = filePattern ? globToRegExp(filePattern, true) : null;
     const ctx = Math.min(Math.max(Number(contextLines) || 0, 0), 20);
@@ -467,7 +471,12 @@ export function makeDcTools({ cfg, roots, needRoot, sessions, getSession, killTr
       if (!wait_for_prompt && now > fromOut + fromErr) { reason = "output"; break; }
       if (now > fromOut + fromErr && Date.now() - quietSince > 1500) { reason = "quiet"; break; }
     }
-    const strip = (t) => t.replace(/(^|\n)(>>> |\.\.\. |In \[\d+\]: |> )+/g, "$1").replace(/(>>> |\.\.\. )+$/, "").trimEnd();
+    // REPL prompts (>>>, ..., In [n]:, >) are not output: drop them from the start of each line.
+    const PROMPTS = [">>> ", "... ", "> "];
+    const strip = (t) => t.split("\n").map((l) => {
+      for (let again = true; again;) { again = false; for (const p of PROMPTS) if (l.startsWith(p)) { l = l.slice(p.length); again = true; } const m = /^In \[\d{1,6}\]: /.exec(l); if (m) { l = l.slice(m[0].length); again = true; } }
+      return PROMPTS.some((p) => l === p.trimEnd()) ? "" : l;
+    }).join("\n").trimEnd();
     const err = strip(s.stderr.slice(fromErr));
     let out = strip(s.stdout.slice(fromOut)) + (err ? `\n[stderr]\n${err}` : "");
     s.outCursor = s.stdout.length; s.errCursor = s.stderr.length;
