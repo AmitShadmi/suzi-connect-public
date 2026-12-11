@@ -13,15 +13,24 @@ RUNTIME = Path(__file__).resolve().parent
 
 
 def catalog_tools(where):
-    """The tool list shown in the app, read from the same definitions the server registers (needs its packages installed)."""
+    """The tool list shown in the app, read from the same definitions the server
+    registers (needs its packages installed)."""
     node = shutil.which("node")
     if not node:
         raise SystemExit("node is needed to read the tool list")
     script = (
-        "import('./src/device-tools.js').then(m => console.log(JSON.stringify(m.deviceCatalog().map(t => "
-        "({ name: t.name, description: t.description.split(/(?<=[.:])\\s/)[0].slice(0, 160) })))))"
+        "import('./src/device-tools.js').then(m => "
+        "console.log(JSON.stringify(m.deviceCatalog().map(t => "
+        "({ name: t.name, description: t.description.split(/(?<=[.:])\\s/)[0].slice(0,"
+        " 160) })))))"
     )
-    out = subprocess.run([node, "--input-type=module", "-e", script], cwd=where, check=True, capture_output=True, text=True)
+    out = subprocess.run(
+        [node, "--input-type=module", "-e", script],
+        cwd=where,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     return json.loads(out.stdout)
 
 
@@ -33,21 +42,43 @@ def build(destination):
         "name": "suzi-connect",
         "display_name": "SUZI CONNECT",
         "version": package["version"],
-        "description": "Desktop Commander's tools, open source: files, search, editing, PDF, Excel, Word, programs and commands on your computer.",
-        "long_description": (
-            "SUZI CONNECT lets Claude work on your own computer with the same tools as Desktop Commander: read files "
-            "by page (text, pictures, PDF, Excel, Word, web pages), write and edit them, make PDFs, search by name or "
-            "content, run commands, and type into programs such as Python or a database console. File tools stay in the "
-            "folder you choose and refuse key and profile folders. Commands run with your own user rights, like a "
-            "terminal; formatting a disk or shutting the computer down needs an extra confirmation. Open source (ISC)."
+        "description": (
+            "Desktop Commander's tools, open source: files, search, editing, PDF, "
+            "Excel, Word, programs and commands on your computer."
         ),
-        "author": {"name": "SUZI CONNECT contributors", "url": "https://github.com/AmitShadmi/suzi-connect-public"},
-        "homepage": "https://github.com/AmitShadmi/suzi-connect-public",
-        "repository": {"type": "git", "url": "https://github.com/AmitShadmi/suzi-connect-public"},
-        "support": "https://github.com/AmitShadmi/suzi-connect-public/issues",
+        "long_description": (
+            "SUZI CONNECT lets Claude work on your own computer with the same tools as"
+            " Desktop Commander: read files "
+            "by page (text, pictures, PDF, Excel, Word, web pages), write and edit "
+            "them, make PDFs, search by name or "
+            "content, run commands, and type into programs such as Python or a "
+            "database console. File tools stay in the "
+            "folder you choose and refuse key and profile folders. Commands run with "
+            "your own user rights, like a "
+            "terminal; formatting a disk or shutting the computer down needs an extra "
+            "confirmation. Open source (ISC)."
+        ),
+        "author": {
+            "name": "SUZI CONNECT contributors",
+            "url": "https://github.com/AmitShadmi/suzi-connect-public-public",
+        },
+        "homepage": "https://github.com/AmitShadmi/suzi-connect-public-public",
+        "repository": {
+            "type": "git",
+            "url": "https://github.com/AmitShadmi/suzi-connect-public-public",
+        },
+        "support": "https://github.com/AmitShadmi/suzi-connect-public-public/issues",
         "license": "ISC",
         "icon": "icon.png",
-        "keywords": ["files", "shell", "terminal", "search", "pdf", "excel", "desktop-commander"],
+        "keywords": [
+            "files",
+            "shell",
+            "terminal",
+            "search",
+            "pdf",
+            "excel",
+            "desktop-commander",
+        ],
         "server": {
             "type": "node",
             "entry_point": "bin/connect.mjs",
@@ -122,7 +153,9 @@ def build(destination):
                         continue
                     if item == stage / "node_modules/.package-lock.json":
                         continue
-                    # Source maps and type declarations are not run; leaving them out keeps the download small.
+                    # Source maps and type declarations are not
+                    # run; leaving them out keeps the download
+                    # small.
                     if item.name.endswith((".map", ".d.ts", ".d.mts", ".d.cts")):
                         continue
                     info = ZipInfo(item.relative_to(stage).as_posix())

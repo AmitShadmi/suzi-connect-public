@@ -19,8 +19,12 @@ Your hub prints one private address per app. Treat it like a password: anyone wh
 Never paste it into a chat, a ticket or a screenshot. Each person runs their own hub with their own keys; never share yours.
 
 ### Claude (claude.ai, desktop and phone apps)
-1. Settings, Connectors, **Add custom connector**.
-2. Paste your hub address. Sign-in method: **No sign-in** if the key is in the address, or **OAuth** if your hub uses sign-in.
+1. Open your hub's one-time link page and press **Add to Claude as Suzi Connect**. Claude opens its own
+   **Add custom connector** window with the name and address filled in; check the name says **Suzi Connect** and confirm.
+   Claude cannot rename a connector later, so the name has to be right when you add it.
+2. No link page? In Claude: Plugins (or Settings, Connectors), **Add**, **Add custom connector**, paste your hub
+   address, and name it **Suzi Connect** if Claude asks for a name. Sign-in method: **No sign-in** if the key is in
+   the address, or **OAuth** if your hub uses sign-in.
 3. Open a **new chat**. Claude reads a connector's tool list when a chat starts, so new tools appear in new chats.
 
 ### Grok (grok.com)
@@ -47,7 +51,7 @@ be stopped and must not run until you say Yes.
 ## Desktop extension
 
 1. Download `suzi-connect-<version>-desktop.mcpb` and `SHA256SUMS` from the latest
-   [release](https://github.com/AmitShadmi/suzi-connect-public/releases). Check the file: `sha256sum -c SHA256SUMS`
+   [release](https://github.com/AmitShadmi/suzi-connect-public-public/releases). Check the file: `sha256sum -c SHA256SUMS`
    (PowerShell: `Get-FileHash .\suzi-connect-*.mcpb`).
 2. Open the `.mcpb` file with your desktop app's extension installer and choose a project folder.
 3. Full details, other clients and removal: [runtime/DESKTOP-INSTALL.md](../runtime/DESKTOP-INSTALL.md).

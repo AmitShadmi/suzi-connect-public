@@ -64,14 +64,27 @@ export function connectorAllowed({ local, peer, host, tailnetIp, port, now, unti
     && Number.isFinite(until) && now < until;
 }
 
+export const CONNECTOR_NAME = "Suzi Connect";
+
+// claude.ai's own "Add custom connector" link fills in the name and address; the user still confirms there.
+export function claudeAddLink(link, name = CONNECTOR_NAME) {
+  const u = new URL(link);
+  u.searchParams.set("app", "suzi-connect");
+  return "https://claude.ai/customize/connectors?modal=add-custom-connector"
+    + `&connectorName=${encodeURIComponent(name)}&connectorUrl=${encodeURIComponent(u.toString())}`;
+}
+
 function linkPage(link) {
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>pc-bridge link</title>
+  const btn = "display:block;box-sizing:border-box;margin-top:12px;width:100%;padding:14px;border:0;border-radius:22px;font-size:16px;text-align:center;text-decoration:none";
+  return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${CONNECTOR_NAME} link</title>
 <body style="font:16px system-ui;background:#111;color:#eee;padding:24px;max-width:560px;margin:auto">
-<h2 style="margin:0 0 8px">pc-bridge: link for Claude</h2>
-<p style="color:#aaa">This page works once: reloading it shows nothing. Copy the link, add it in Claude as a custom connector, then copy something else so the link leaves your clipboard. Never paste it into a chat.</p>
+<h2 style="margin:0 0 8px">${CONNECTOR_NAME}: add to Claude</h2>
+<p style="color:#aaa">This page works once: reloading it shows nothing. Press the button, check that the name is ${CONNECTOR_NAME}, and confirm in Claude. Never paste the link into a chat.</p>
+<a href="${esc(claudeAddLink(link))}" target="_blank" rel="noopener noreferrer" style="${btn};background:#eee;color:#111">Add to Claude as ${CONNECTOR_NAME}</a>
+<p style="color:#aaa;margin-top:24px">Other apps (ChatGPT, Grok, Claude Code): copy the link and name the connector ${CONNECTOR_NAME}.</p>
 <input id="l" readonly value="${esc(link)}" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#1b1b1b;color:#eee;font-size:14px">
-<button onclick="var i=document.getElementById('l');i.select();i.setSelectionRange(0,9999);document.execCommand('copy');this.textContent='Copied'" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:22px;background:#eee;color:#111;font-size:16px">Copy link</button>
+<button onclick="var i=document.getElementById('l');i.select();i.setSelectionRange(0,9999);document.execCommand('copy');this.textContent='Copied'" style="${btn};background:#333;color:#eee">Copy link</button>
 </body>`;
 }
 
