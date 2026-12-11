@@ -108,9 +108,9 @@ test("processes: start, interact with a REPL, read with paging, sessions, termin
   const st = await call("start_process", { command: py, timeout_ms: 60_000 });
   const pid = JSON.parse(st.text).pid;
   assert.ok(pid > 0, st.text);
-  const r = (await call("interact_with_process", { pid, input: "print(6*7)" })).text;
+  const r = (await call("interact_with_process", { pid, input: "print(6*7)", timeout_ms: 30_000 })).text; // a cold Python on a busy Windows CI runner can take >8 s
   assert.match(r, /42/); assert.match(r, /waiting for input/);
-  assert.match((await call("interact_with_process", { pid, input: "x = [i*i for i in range(4)]; print(x)" })).text, /\[0, 1, 4, 9\]/);
+  assert.match((await call("interact_with_process", { pid, input: "x = [i*i for i in range(4)]; print(x)", timeout_ms: 30_000 })).text, /\[0, 1, 4, 9\]/);
   assert.match((await call("list_sessions")).text, new RegExp(`PID ${pid} {2}running`));
   assert.match((await call("read_process_output", { pid, offset: 0, length: 5 })).text, /42/);
   assert.match((await call("force_terminate", { pid })).text, /Terminated/);
