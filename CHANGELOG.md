@@ -2,6 +2,10 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.5.2 - 2026-12-11
+
+- `write_pdf` finds a Playwright browser on any platform (ARM Linux too), so HTML, CSS and non-Latin text render there.
+
 ## 0.5.1 - 2026-12-11
 
 - `list_processes` works on macOS (its `ps` has no `--sort`).

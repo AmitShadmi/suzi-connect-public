@@ -76,10 +76,11 @@ export function findBrowser() {
   // Playwright's headless shell, if the machine has one.
   try {
     const base = path.join(home, WIN ? "AppData/Local/ms-playwright" : process.platform === "darwin" ? "Library/Caches/ms-playwright" : ".cache/ms-playwright");
+    // Any chromium* install, any platform folder inside it (linux, linux-arm64, win64, mac-arm64...).
+    const names = new Set(["headless_shell", "chrome-headless-shell", "chrome", "chrome.exe", "chrome-headless-shell.exe", "headless_shell.exe"]);
     for (const d of fss.readdirSync(base).filter((n) => /^chromium/.test(n)).sort().reverse()) {
-      for (const sub of ["chrome-linux/headless_shell", "chrome-headless-shell-linux64/chrome-headless-shell", "chrome-linux/chrome",
-        "chrome-headless-shell-win64/chrome-headless-shell.exe", "chrome-win/chrome.exe", "chrome-headless-shell-mac-x64/chrome-headless-shell", "chrome-headless-shell-mac-arm64/chrome-headless-shell"]) {
-        const p = path.join(base, d, sub); if (fss.existsSync(p)) return p;
+      for (const sub of fss.readdirSync(path.join(base, d), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+        for (const f of fss.readdirSync(path.join(base, d, sub.name))) if (names.has(f)) return path.join(base, d, sub.name, f);
       }
     }
   } catch {}
