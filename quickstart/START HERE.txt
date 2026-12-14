@@ -1,0 +1,61 @@
+SUZI CONNECT   ·   Free setup
+
+1   Extract the entire ZIP.
+2   Open Start Windows.cmd or Start Mac or Linux.command.
+3   Press Enter for a sample, or type F to choose a project.
+4   Choose your app in the private guide and confirm there.
+
+New app? Reopen setup and press Enter to reuse your last local folder.
+New computer or user? Repeat the same steps in that user's own account.
+The installer saves its verified runtime in .suzi-connect under that user's home.
+There is no SUZI account, subscription, tracking or background service.
+
+On Linux, open a terminal in this folder and run
+sh "Start Mac or Linux.command"
+
+First launch needs the internet. If needed, setup downloads a private copy
+of Node.js 24.24.0 from nodejs.org. It checks the published SHA-256 digest.
+It then gets SUZI CONNECT 0.7.0 from the public GitHub release and checks
+its digest. No administrator access is requested. On Linux use unzip or
+Python 3, and curl and tar if you need Node. On Windows use current Windows
+10 or 11 with built-in PowerShell and tar. On a managed device, follow your
+organization's policy. Keep system security features enabled.
+
+File tools start in the selected folder. Commands run with your operating
+system account and can access other files. Review tool requests. Data that
+you ask to read can reach your AI provider. Keep your generated guide private.
+The starter does not grant other users access to your computer.
+Other apps may have their own subscription or workspace requirements.
+
+OPTIONAL   ·   Another computer or VM over an existing SSH connection
+
+Use this only for a Mac or Linux machine you own or manage and a trusted
+SSH profile that already works without a prompt. On that machine open this
+folder in a terminal, then run the command below with your own project path.
+
+sh "Start Mac or Linux.command" --prepare-ssh "/absolute/path/to/project"
+
+On your main computer open setup, type S and enter the saved SSH host name,
+such as my-vm. The guide appears after a real MCP test. Each profile gets
+a separate app entry. Keep the other computer awake. The helper sets up no
+new SSH access, passwords, services or ports. Existing SSH access is required.
+Disable the entry in your app to disconnect. To remove the optional helper,
+remove ~/.suzi-connect/ssh-project on the target after stopping active sessions.
+
+HELP
+
+If GitHub is unavailable and Node.js 22.18+ is installed, place the verified
+suzi-connect-setup.zip from the v0.7.0 release beside connect.mjs and retry.
+On a headless computer use --prepare-ssh or --no-open with --folder PATH.
+For ChatGPT you need your own supported workspace and tunnel. See the guide.
+For removal, disconnect SUZI in your apps first. You can then remove the
+.suzi-connect installation folder. Demo folders are separate from your projects.
+
+https://github.com/AmitShadmi/suzi-connect-public/releases/tag/v0.7.0
+
+עברית
+לחלץ את התיקייה, לפתוח את הקובץ שמתחיל במילה Start ומתאים למערכת ההפעלה,
+ללחוץ Enter לדוגמה או F לבחירת תיקייה, לבחור אפליקציה ולאשר בה את החיבור.
+להוספת אפליקציה פותחים שוב ולוחצים Enter. במחשב חדש חוזרים על ההתקנה.
+פקודות רצות בהרשאות המשתמש ויכולות לגשת גם לקבצים מחוץ לתיקייה שנבחרה.
+אין חשבון או מנוי לסוזי. החיבור לצ׳אט באינטרנט דורש הגדרה נפרדת.
