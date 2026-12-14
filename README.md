@@ -1,64 +1,43 @@
 # SUZI CONNECT
 
-[![Release](https://img.shields.io/github/v/release/AmitShadmi/suzi-connect-public)](../../releases/latest) [![Checks](https://github.com/AmitShadmi/suzi-connect-public/actions/workflows/supply-chain.yml/badge.svg)](../../actions/workflows/supply-chain.yml) [![License: ISC](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
+Use your AI app to search files, read a spreadsheet or run a program on your computer. Choose a project and try a read-only request first. Local setup needs no SUZI account or hosted server.
 
-Give your AI app hands on your own computer. SUZI CONNECT is an open-source MCP server with the same tools as
-Desktop Commander: Claude, ChatGPT, Grok and other AI apps can read, write, edit and search your files (text, PDF,
-Excel, Word, pictures), make PDFs, run commands and type into programs like Python, inside the folder you choose.
+[**Download setup ZIP**](https://github.com/AmitShadmi/suzi-connect-public/releases/download/v0.7.0/suzi-connect-setup.zip) · [**Download Claude Desktop extension**](https://github.com/AmitShadmi/suzi-connect-public/releases/download/v0.7.0/suzi-connect-0.7.0-desktop.mcpb) · [All releases and checksums](https://github.com/AmitShadmi/suzi-connect-public/releases)
 
-## Install (Claude Desktop, one minute)
+## Choose your app
 
-1. Download **`suzi-connect-<version>-desktop.mcpb`** from the [latest release](../../releases/latest).
-2. In Claude Desktop open **Settings > Extensions > Advanced settings > Install Extension...**, pick the file and click
-   **Install**. (Double-clicking the file works only where your computer opens `.mcpb` files with Claude Desktop; on
-   Windows it usually asks which app to use, so use the Settings route.)
-3. Choose the folder it may work in, for example a projects folder (not your whole drive).
-4. In a new chat, ask: *"Use SUZI CONNECT to list the files in my folder."*
+| App | Get started |
+| --- | --- |
+| **Claude Desktop** on Windows or Mac | Download the **.mcpb** above. In Settings go to Desktop app → Extensions → Manage → Advanced settings → Install Extension. Pick the file, select a project folder and enable SUZI CONNECT. |
+| **VS Code, Codex CLI or another local MCP app** | Download the **setup ZIP**. Follow the three steps below to generate settings for your computer. |
+| **ChatGPT on the web** | Check [workspace and tunnel requirements](docs/CONNECT.md#chatgpt-on-the-web) before downloading the setup ZIP. You need your own supported workspace and a separate private connection. |
 
-That's it. Nothing else to install: Claude Desktop already includes the Node.js it needs, on Windows and macOS.
+## Start with a sample project
 
-## Other apps
+1. Install [Node.js](https://nodejs.org/en/download) 22.18 or later for the setup ZIP. Extract the **entire ZIP** into a folder you can leave in place. All JavaScript dependencies are included.
+2. On **Windows**, open `Start Windows.cmd`. On **macOS**, open `Start Mac.command`. On **Linux**, run `node bin/connect.mjs setup` from the extracted folder.
+3. Press **Enter** for a new sample project, or paste the full path of a project folder. SUZI checks the connection, then opens a private guide for your AI app. Follow its instructions in the app.
 
-- **Any app that runs local MCP servers:** see [runtime/DESKTOP-INSTALL.md](runtime/DESKTOP-INSTALL.md).
-- **Claude on the web or phone, ChatGPT, Grok:** these need a hosted address. See [docs/CONNECT.md](docs/CONNECT.md).
+**Check the connection in a new chat.** For the sample project, ask the question below. Look for a SUZI tool call that reads the file and returns **blue**.
 
-## What it can do
+> Use SUZI CONNECT to read welcome.txt in the selected folder. What color is the lighthouse? Leave all files unchanged.
 
-The same tools, names and inputs as [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP), so
-anything you already ask Desktop Commander to do works here too.
+Already picked your own folder in Claude Desktop or another app? Try this instead.
 
-| Tool | What it does |
-|---|---|
-| `read_file` | Reads a file by page (or the last lines, like `tail`): text, pictures, PDF, Excel, Word, or a web page |
-| `read_multiple_files` | Reads several files at once |
-| `write_file`, `edit_block` | Writes or appends; replaces exact text, with a clear difference when it is a near miss; Word and Excel too |
-| `write_pdf` | Makes a PDF from markdown (HTML, CSS, SVG), or deletes and inserts pages |
-| `list_directory`, `create_directory`, `move_file`, `get_file_info` | Folders, moves, renames, file details |
-| `start_search`, `get_more_search_results`, `stop_search`, `list_searches` | Finds files by name or by what is inside them |
-| `run_command` | Runs a command (PowerShell on Windows, bash on macOS and Linux) |
-| `start_process`, `interact_with_process`, `read_process_output`, `force_terminate`, `list_sessions` | Starts programs and types into them: Python, Node, shells, database consoles |
-| `list_processes`, `kill_process` | Running processes, and stopping one |
-| `get_config`, `set_config_value` | Settings such as blocked commands and allowed folders |
-| `get_usage_stats`, `get_recent_tool_calls` | What ran recently, kept on your computer only |
-| `list_devices` | Shows the computer and the folder it may use |
+> Use SUZI CONNECT to list the top level of my selected folder. Leave all files unchanged.
 
-## Safety
+## What can I ask it to do?
 
-- File tools work only inside the folder you choose, and refuse key and profile folders.
-- Your AI app asks you before each tool call unless you allow it.
-- Formatting a disk or shutting the computer down needs an extra confirmation.
-- Commands run with your own user rights, like any terminal: a command can change or delete files anywhere you can.
-  Keep your AI app's "ask before each tool call" setting on if you want to approve every command.
+- “Find the PDF with the warranty terms and tell me which page mentions the expiry date.”
+- “Read the spreadsheet and summarize spending by category.”
+- “Run my project’s tests. Explain the first failure before changing any code.”
 
-Every release is built in the open by GitHub Actions and checked with open-source scanners (trivy, gitleaks,
-osv-scanner, eslint-plugin-security). Each release comes with SHA256 checksums and a CycloneDX parts list (SBOM).
-See [SECURITY.md](SECURITY.md) to report a problem privately.
+See the [tool list and examples](runtime/README.md), [installation help](runtime/DESKTOP-INSTALL.md) or [source setup](START-HERE.md).
 
-## Remove
+## Access and privacy
 
-Disable or remove SUZI CONNECT in your AI app. To also remove its state folders:
-`node runtime/bin/connect.mjs uninstall --yes` (from an unpacked copy).
+The file tools use the project folder. **Commands run with your operating system account and can reach files outside it.** Keep tool approval prompts on where available. Use only apps and workspaces you trust. Data returned by tools can be sent to your AI provider. The sample folder helps you try the app with sample data. It does not isolate commands from the computer.
 
-## License
+To disconnect, disable or remove SUZI CONNECT in the AI app and stop any tunnel you started. Keep the generated guide private because it contains local paths. Each release includes SHA-256 checksums and a software bill of materials.
 
-ISC. See [LICENSE](LICENSE).
+[Get help](https://github.com/AmitShadmi/suzi-connect-public/issues) · [Report a security issue privately](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [ISC license](LICENSE)

@@ -2,6 +2,12 @@
 
 The runtime version is the `version` field in `runtime/package.json`. Process output reads that field. This file records what a person installing that version actually gets.
 
+## 0.7.0 - 2026-12-14
+
+- Try a sample project or choose an existing folder. A local MCP check verifies device discovery, folder access and command output before generating a private setup guide.
+- Added Windows and macOS launchers, a Linux command and separate client instructions for Claude Desktop, ChatGPT, VS Code, Codex CLI and other stdio clients.
+- Fixed duplicate repository suffixes in release metadata. Clarified the permissions used by shell commands and the requirements for remote connections.
+
 ## 0.6.2 - 2026-12-11
 
 - The hub's one-time link page has an **Add to Claude as Suzi Connect** button. It opens Claude's own Add custom connector window with the name and address filled in, so the connector is named Suzi Connect (Claude cannot rename a connector later). A Copy link button stays for other apps.
@@ -38,7 +44,7 @@ Everything Desktop Commander does, with the same tool names and inputs.
 
 ## 0.4.0 — 2026-12-10
 
-First version prepared for public use (AmitShadmi/suzi-connect-public-public-public).
+First version prepared for public use (AmitShadmi/suzi-connect-public).
 
 - New `read_image` tool: the AI app can look at pictures and screenshots (png, jpg, gif, webp up to 5 MB) inside the allowed folders.
 - Desktop extension: icon, plain description, tool list, homepage, support link and license in the manifest, so Claude Desktop shows what it is before you install.

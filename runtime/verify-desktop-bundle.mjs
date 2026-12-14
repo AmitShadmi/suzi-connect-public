@@ -22,6 +22,18 @@ const client = new Client({ name: "suzi-install-check", version: "1" });
 try {
   assert.equal(manifest.user_config.project.required, true);
   assert.equal(manifest.user_config.project.type, "directory");
+  assert.ok(manifest.homepage.endsWith("/suzi-connect-public"));
+  for (const file of ["Start Windows.cmd", "Start Mac.command", "START HERE.txt"]) {
+    const launcher = await readFile(path.join(root, file), "utf8");
+    assert.match(launcher, /connect\.mjs"? setup/);
+  }
+  const wizard = execFileSync(process.execPath,
+    [path.join(root, "bin/connect.mjs"), "setup", "--demo", "--no-open"],
+    { cwd: root, encoding: "utf8", timeout: 60000, env: { ...process.env,
+      HOME: testHome, USERPROFILE: testHome, TMPDIR: testHome, TEMP: testHome, TMP: testHome } });
+  assert.match(wizard, /Local check passed/);
+  const guide = wizard.split(/\r?\n/).find(line => line.startsWith("file:"));
+  assert.match(await readFile(new URL(guide), "utf8"), /welcome\.txt/);
   const config = manifest.server.mcp_config;
   assert.equal(config.command, "node");
   const args = config.args.map(arg => arg.replace("${__dirname}", () => root)

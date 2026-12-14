@@ -1,67 +1,44 @@
-# Connect SUZI CONNECT to an AI app
+# Connect your AI app to your own computer
 
-SUZI CONNECT gives an AI app safe hands on your own computers: list devices, read and write files in folders you
-allow, and run commands. Risky commands (deleting, installing, downloading from the internet) are stopped and become
-one Yes/No question for you; after your Yes, that exact command runs once.
+The public download runs on your computer. It includes no shared server, access key or hosted account. Choose the connection your app supports.
 
-There are two ways to use it. Pick one.
+| Your app | Connection |
+| --- | --- |
+| Claude Desktop | [Install the .mcpb](../runtime/DESKTOP-INSTALL.md) and choose a folder. |
+| VS Code or Codex CLI | Run [guided setup](../runtime/DESKTOP-INSTALL.md) and choose your app. |
+| A desktop app with an `mcpServers` JSON setting | Choose **Other MCP apps** in the guide. Merge the entry with existing settings. |
+| ChatGPT on the web | Check the workspace requirements below. |
+| A web or mobile app that only accepts an HTTPS address | Check its documentation for authenticated remote MCP support. A local ZIP does not provide a hosted endpoint. |
 
-| | Hosted hub (one web address) | Desktop extension (one computer) |
-|---|---|---|
-| Works in | Claude (web, desktop, phone), ChatGPT, Grok, Claude Code, any app that takes a remote MCP server | Claude Desktop and other apps that run local MCP servers |
-| Reaches | Every computer you pair with your hub | The computer it is installed on |
-| Needs | A small server you own (a free cloud VM is enough) reachable over HTTPS on port 443 | Node.js 22.18+ |
-| Setup | [Hosted hub](#hosted-hub) | [Desktop extension](#desktop-extension) |
+## ChatGPT on the web
 
-## Hosted hub
+**Check before downloading.** This route requires a ChatGPT workspace that allows custom MCP servers via Tunnel, approval from the workspace administrator where required, and an OpenAI Platform organization that can create and use a Secure MCP Tunnel. If you cannot select a tunnel, use a local client while checking access with your administrator. A desktop extension alone cannot register a ChatGPT app.
 
-Your hub prints one private address per app. Treat it like a password: anyone who has it can use your computers.
-Never paste it into a chat, a ticket or a screenshot. Each person runs their own hub with their own keys; never share yours.
+1. **Verify the computer.** Extract [the setup ZIP](https://github.com/AmitShadmi/suzi-connect-public/releases/latest). Install [Node.js](https://nodejs.org/en/download) 22.18 or later. Open the launcher or run `node bin/connect.mjs setup --demo`. Select **ChatGPT** in the guide and leave the extracted files in place.
+2. **Create your own connection.** Follow the [official tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) to install the client and create a tunnel in [your organization](https://platform.openai.com/settings/organization/tunnels). Keep credentials on your device and use the minimum runtime permissions in the official guide. Never paste secrets into chat, generated guides or support issues.
+3. **Configure local stdio.** Use the `sample_mcp_stdio_local` profile template and a unique profile name such as `suzi-local`. Set the MCP command to the executable followed by each argument shown on your guide's ChatGPT tab, in order. Quote paths containing spaces using the client's instructions. For example, on a Mac with these exact paths the command would be `/usr/local/bin/node /Users/alex/Suzi/bin/connect.mjs local /Users/alex/Projects/demo`. Substitute your actual paths.
+4. **Check the profile** with `tunnel-client doctor --profile suzi-local --explain`. Once it passes, start `tunnel-client run --profile suzi-local`. Keep the client running and the computer awake.
+5. **Connect the workspace.** On ChatGPT web, open **Plugins → + → Add custom MCP server** and select **Tunnel**. Choose the tunnel you created. Restrict access to yourself. Review the tools before enabling them. Anyone granted this connection could run commands with your operating system permissions.
+6. **Verify from a fresh chat.** Select SUZI CONNECT and ask it to list devices, then read `welcome.txt` on `local` in the sample folder. Confirm the device is online and the tool result says the lighthouse is blue. For an existing project, ask for its top-level filenames instead.
 
-### Claude (claude.ai, desktop and phone apps)
-1. Open your hub's one-time link page and press **Add to Claude as Suzi Connect**. Claude opens its own
-   **Add custom connector** window with the name and address filled in; check the name says **Suzi Connect** and confirm.
-   Claude cannot rename a connector later, so the name has to be right when you add it.
-2. No link page? In Claude: Plugins (or Settings, Connectors), **Add**, **Add custom connector**, paste your hub
-   address, and name it **Suzi Connect** if Claude asks for a name. Sign-in method: **No sign-in** if the key is in
-   the address, or **OAuth** if your hub uses sign-in.
-3. Open a **new chat**. Claude reads a connector's tool list when a chat starts, so new tools appear in new chats.
+The setup check covers the local computer. The last step checks the connection through ChatGPT. If only the last step fails, inspect workspace access, the selected tunnel and the running client. Keep approval prompts enabled and only request data you are willing to share with your AI provider.
 
-### Grok (grok.com)
-1. Go to **grok.com/connectors**, choose **New Connector**, then **Custom**.
-2. Paste your hub address and finish the sign-in if your hub asks for one. Custom connectors need a paid Grok plan.
-3. For the xAI API, pass the same address as a remote MCP tool (`mcp(server_url=...)` in the xAI SDK).
+To disconnect, remove the app from your workspace, stop the tunnel client, then revoke its unused credential. Follow the [desktop guide](../runtime/DESKTOP-INSTALL.md) to remove the local installation.
 
-### ChatGPT
-1. In ChatGPT settings, open the connectors (apps) section and create a custom connector with your hub address.
-   Custom MCP connectors depend on your plan and workspace settings.
-2. Start a fresh chat, ask it to list your devices, then run `hostname` on one of them.
+## Local app references
 
-### Claude Code and other MCP clients
-```sh
-claude mcp add --transport http suzi-connect "https://YOUR-HUB/mcp/YOUR-KEY"
-```
-Any client that supports the Streamable HTTP transport works with the same address.
+- [VS Code MCP servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+- [Codex MCP registration](https://developers.openai.com/codex/mcp/)
+- [Manual configuration and diagnostics](../runtime/README.md)
 
-### Check it works
-In a new chat: "List my devices with SUZI CONNECT, then run `hostname` on <device>". You should see your device
-online and its real hostname. Then try something risky on a test file, for example deleting it: the command must
-be stopped and must not run until you say Yes.
+## Check a download
 
-## Desktop extension
+Get `SHA256SUMS` from the same [release](https://github.com/AmitShadmi/suzi-connect-public/releases) and compare the entire hash with the file you downloaded. Stop if the numbers differ. The setup ZIP and desktop extension contain the same bytes with different filenames. For the setup ZIP, compare against the **.mcpb** entry if the ZIP name is absent.
 
-1. Download `suzi-connect-<version>-desktop.mcpb` and `SHA256SUMS` from the latest
-   [release](https://github.com/AmitShadmi/suzi-connect-public-public/releases). Check the file: `sha256sum -c SHA256SUMS`
-   (PowerShell: `Get-FileHash .\suzi-connect-*.mcpb`).
-2. Open the `.mcpb` file with your desktop app's extension installer and choose a project folder.
-3. Full details, other clients and removal: [runtime/DESKTOP-INSTALL.md](../runtime/DESKTOP-INSTALL.md).
+| System | Calculate the setup ZIP hash |
+| --- | --- |
+| PowerShell | `Get-FileHash .\suzi-connect-setup.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 suzi-connect-setup.zip` |
+| Linux | `sha256sum suzi-connect-setup.zip` |
 
-## What is in each release
-- `suzi-connect-portable.zip`: the runtime as source, for any computer with Node.js.
-- `suzi-connect-<version>-desktop.mcpb`: the desktop extension with its dependencies.
-- `suzi-connect-sbom.cdx.json`: the parts list (CycloneDX) of every package the runtime ships.
-- `SHA256SUMS`: checksums for all of the above.
-
-Every change is checked by open-source scanners before it ships: trivy and gitleaks (weekly and on main),
-osv-scanner, eslint-plugin-security and the SBOM build (every change), plus the runtime tests on Windows, macOS and
-Linux. See [SECURITY.md](../SECURITY.md).
+The release also includes `suzi-connect-portable.zip` for [source installations](../START-HERE.md) and `suzi-connect-sbom.cdx.json` listing software dependencies.
