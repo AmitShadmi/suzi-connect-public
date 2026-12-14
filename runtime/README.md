@@ -2,9 +2,13 @@
 
 SUZI CONNECT (SC) runs in clients that support local MCP over stdio. A local installation runs as the current OS user, with one project and one device named `local`.
 
+## Guided setup
+
+Download the desktop extension or the setup ZIP from the [public releases](https://github.com/AmitShadmi/suzi-connect-public/releases/latest). See [the installation guide](https://github.com/AmitShadmi/suzi-connect-public/blob/main/runtime/DESKTOP-INSTALL.md) for Windows, macOS and Linux. From an extracted setup ZIP, run `node bin/connect.mjs setup` to check the connection and generate private client instructions. Use `setup --demo` to try a new sample project, or `setup --no-open` to print the guide link without opening a browser.
+
 ## First run
 
-Extract the preview ZIP or clone the repository on the computer you want to use. From its root, with Node 22.18 or newer and npm installed, run:
+Extract the portable source ZIP or clone the repository on the computer you want to use. From its root, with Node 22.18 or newer and npm installed, run:
 
 ~~~sh
 npm ci --prefix runtime --ignore-scripts
@@ -80,7 +84,7 @@ In hosted ChatGPT a timeout can occur before the adapter receives the call. Reco
 
 ## Version, examples, and removal
 
-The version the process reports is `version` in [package.json](package.json). [server.json](server.json) carries the same version for an MCP directory entry. The package is private, so installation is this repository or the preview ZIP, not `npm install`.
+The version the process reports is `version` in [package.json](package.json). [server.json](server.json) carries the same version for an MCP directory entry. Use the public release downloads or install from source. The package is not published to npm.
 
 [examples/agent.example.json](examples/agent.example.json) and [examples/hub.example.json](examples/hub.example.json) show the shape of the two configuration files. Replace every placeholder before use. A missing or invalid agent configuration exits with code 4. If port 47190 is already taken, the agent exits with code 3.
 

@@ -1,22 +1,16 @@
-# SUZI CONNECT portable preview
+# SUZI CONNECT from source
 
-For a new desktop installation, use the [desktop bundle and installation guide](runtime/DESKTOP-INSTALL.md). It includes the runtime dependencies and a project-folder picker for compatible clients. The source installation is documented below.
+For the guided installer, choose **suzi-connect-setup.zip** or the Claude Desktop **.mcpb** on the [public releases page](https://github.com/AmitShadmi/suzi-connect-public/releases/latest). See the [desktop guide](https://github.com/AmitShadmi/suzi-connect-public/blob/main/runtime/DESKTOP-INSTALL.md).
 
-Unzip this folder on the computer you want to use. The local edition needs Node.js 22.18 or newer and npm. Each person uses their own project directory and computer account.
-
-From the extracted folder:
+The repository and `suzi-connect-portable.zip` contain source. With Node.js 22.18 or later and npm installed, extract the entire archive, open a terminal at the folder containing `runtime` and run these commands.
 
 ~~~sh
 npm ci --prefix runtime --ignore-scripts
-node runtime/bin/connect.mjs doctor local "/absolute/path/to/project"
-node runtime/bin/connect.mjs config local "/absolute/path/to/project"
+node runtime/bin/connect.mjs setup --demo
 ~~~
 
-On Windows, use an existing path such as `C:\Projects\demo`. The [setup guide](runtime/README.md) shows how to register the module in a desktop MCP client.
+The check runs locally. Select your app in the generated guide and follow its instructions. For an existing project, run `node runtime/bin/connect.mjs setup` and enter its full path. Keep the installation folder in place. File tools start in the project and commands run with your OS account permissions across the computer.
 
-To see the state directories without deleting them, and to remove them after you stop the processes:
+See [runtime options](runtime/README.md) for manual configuration. For ChatGPT, check [remote connection requirements](https://github.com/AmitShadmi/suzi-connect-public/blob/main/docs/CONNECT.md).
 
-~~~sh
-node runtime/bin/connect.mjs uninstall
-node runtime/bin/connect.mjs uninstall --yes
-~~~
+Disable the server in the AI app before removing the installation. Run `node runtime/bin/connect.mjs uninstall` to preview local state directories. Review them for shared configuration before choosing whether to remove state.

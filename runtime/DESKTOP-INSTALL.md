@@ -1,27 +1,52 @@
-# Install SUZI CONNECT on your computer
+# Install SUZI CONNECT
 
-Get the **suzi-connect-desktop-verified** artifact from a successful **Desktop installation** run in the private repository's Actions tab. Extract GitHub's outer ZIP. The artifact contains a desktop extension and its SHA-256 checksum. Keep the version you currently use when testing an update.
+Download a file from the [public releases](https://github.com/AmitShadmi/suzi-connect-public/releases/latest). Each installation uses the computer and operating system account of the person running it.
 
-## Desktop extension
+## Claude Desktop on Windows and macOS
 
-In a trusted desktop client that supports MCP Bundles, open the `.mcpb` file in its extension installer and select an existing project folder. Claude Desktop includes the Node.js runtime it needs; other clients need Node.js 22.18 or later. Each installation uses the current user's computer. Choose a working directory such as Documents or Projects. Windows AppData, credential directories and other protected folders refuse file operations. The file tools start in the selected folder. Shell commands run with the current user's OS permissions. To disconnect, disable or remove SUZI CONNECT in that client.
+1. Download the file ending in `-desktop.mcpb`. Leave it intact.
+2. In Claude Desktop open **Settings → Desktop app**. Select **Manage** beside Extensions, then **Advanced settings → Install Extension**. If Settings already has an Extensions section, start there.
+3. Select the file, review its permissions, choose an existing project folder and enable the extension. Claude Desktop supplies the runtime.
+4. Open a new chat and ask “Use SUZI CONNECT to list the files in the selected folder without changing anything.” Compare the result with your file manager.
 
-## Other local clients and ChatGPT
+If the install option is missing, check whether your organization permits custom extensions. Windows may ask which program opens an MCPB. Use the installer inside Claude Desktop.
 
-The same `.mcpb` file is a ZIP. Copy it with a `.zip` extension and extract it into a permanent folder. With Node.js 22.18 or later, run these commands from that folder, replacing the project with an existing absolute path. On Windows use a path such as `C:\Projects\demo`. The archive contains the runtime dependencies.
+## Guided setup for other apps
 
-```sh
-node bin/connect.mjs --version
-node bin/connect.mjs doctor local "/absolute/path/to/project"
-node bin/connect.mjs config local "/absolute/path/to/project"
-```
+Install [Node.js](https://nodejs.org/en/download) 22.18 or later. Download `suzi-connect-setup.zip` from the same release. If the ZIP is missing, save a copy of the same release’s desktop .mcpb file with a .zip extension. The files are identical. Extract all files into a permanent location, then open the launcher for your computer.
 
-The doctor verifies discovery, online status, project listing and hostname. Use the generated registration in a stdio-capable client. For ChatGPT on the web, use the executable and arguments with your own authorized [private MCP tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). Then select the connector in a fresh chat and ask it to list devices and read a known file in your selected project. Each person uses their own workspace, tunnel and project. To remove a manual installation, remove its client registration first.
+| Operating system | Start setup |
+| --- | --- |
+| Windows | Open `Start Windows.cmd` in the extracted folder. |
+| macOS | Open `Start Mac.command` in the extracted folder. |
+| Linux | In a terminal in the extracted folder run `node bin/connect.mjs setup`. |
 
-## Phones
+If the launcher cannot open, check your operating system's security notice and the release checksum. The terminal command works on all three systems where your policy permits it. Keep system protections enabled.
 
-This package runs on desktop operating systems. OpenAI currently documents custom MCP connections for ChatGPT on the web. The native iOS and Android apps and a background device agent for either phone OS have no acceptance test for this distribution. [ChatGPT custom MCP support](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+Press **Enter** to create a sample folder in your home directory. To work on a real project, enter its full path, such as `C:\Projects\Demo` or `/Users/alex/Projects/demo`. Select a specific project, keeping credential folders and your entire home directory out of scope.
 
-## Build and verify
+SUZI starts a local MCP client, discovers the tools, lists the folder and checks the computer name. On success, open the private guide at the printed file link if it did not open automatically. Choose an app and follow the instructions. The guide contains local paths. Keep it private. Setup leaves existing app settings untouched.
 
-From the source repository run `python runtime/build_desktop_bundle.py dist` with Python 3.11+, Node and npm. The builder installs the locked production dependencies in a new temporary directory. GitHub Actions extracts the same archive on Windows, macOS and Linux and exercises the installed command through MCP. The job tests a project path with spaces, discovery, a file read, a nonzero program exit and a policy denial.
+For a terminal-only session run `node bin/connect.mjs setup --demo --no-open`. The guide lives on the computer where you run the command. For [ChatGPT and remote clients](https://github.com/AmitShadmi/suzi-connect-public/blob/main/docs/CONNECT.md) you also need an authorized remote connection.
+
+## Verify in the app
+
+Start a fresh chat. For the sample project, ask “Use SUZI CONNECT to read welcome.txt. What color is the lighthouse? Leave the files unchanged.” Verify a tool ran and returned **blue**. For your own project, ask the app to list the top level and check the names against your folder.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Node cannot be found | Install Node.js and reopen your terminal. Check `node --version`. |
+| Modules are missing | Extract the full setup ZIP. The portable source ZIP needs an [npm install from the lockfile](https://github.com/AmitShadmi/suzi-connect-public/blob/main/START-HERE.md). |
+| Local check fails | Try `node bin/connect.mjs setup --demo`. If it works, check the original folder exists and your user can read it. |
+| Local check passes, but the chat cannot see SUZI | Finish registration in your app. Reopen the app, enable SUZI and ask it to list devices. A local installation should report `local` online. |
+| The computer is offline | Wake it and check the app or tunnel process. Changing folder permissions will not reconnect a sleeping computer. |
+| Access denied | Check the exact file and project folder, your account permissions and any app policy. |
+| You moved the installation | Run setup from the new location and replace the saved configuration for SUZI only. |
+
+## Permissions and removal
+
+File tools use the chosen project. Shell commands use your account's permissions across the computer. Review tool calls and keep the connection private. Data your app requests can reach its AI provider. Never include credentials, generated configuration, private paths or unedited logs in [public issues](https://github.com/AmitShadmi/suzi-connect-public/issues).
+
+Disable or remove SUZI CONNECT in the app, stop any tunnel you started and revoke unused tunnel credentials. You can then remove the extracted folder and private guide. The demo folder is separate. Check its contents before removing it.

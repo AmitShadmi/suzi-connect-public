@@ -42,32 +42,23 @@ def build(destination):
         "name": "suzi-connect",
         "display_name": "SUZI CONNECT",
         "version": package["version"],
-        "description": (
-            "Desktop Commander's tools, open source: files, search, editing, PDF, "
-            "Excel, Word, programs and commands on your computer."
-        ),
+        "description": "Read files, search a project and run commands on your computer.",
         "long_description": (
-            "SUZI CONNECT lets Claude work on your own computer with the same tools as"
-            " Desktop Commander: read files "
-            "by page (text, pictures, PDF, Excel, Word, web pages), write and edit "
-            "them, make PDFs, search by name or "
-            "content, run commands, and type into programs such as Python or a "
-            "database console. File tools stay in the "
-            "folder you choose and refuse key and profile folders. Commands run with "
-            "your own user rights, like a "
-            "terminal; formatting a disk or shutting the computer down needs an extra "
-            "confirmation. Open source (ISC)."
+            "Choose a project folder, then ask your AI app to list files, review a "
+            "document, edit a spreadsheet or run a program. The file tools use the "
+            "selected folder. Shell commands use your operating system account and "
+            "can reach other files. Review tool calls before approving them."
         ),
         "author": {
             "name": "SUZI CONNECT contributors",
-            "url": "https://github.com/AmitShadmi/suzi-connect-public-public",
+            "url": "https://github.com/AmitShadmi/suzi-connect-public",
         },
-        "homepage": "https://github.com/AmitShadmi/suzi-connect-public-public",
+        "homepage": "https://github.com/AmitShadmi/suzi-connect-public",
         "repository": {
             "type": "git",
-            "url": "https://github.com/AmitShadmi/suzi-connect-public-public",
+            "url": "https://github.com/AmitShadmi/suzi-connect-public",
         },
-        "support": "https://github.com/AmitShadmi/suzi-connect-public-public/issues",
+        "support": "https://github.com/AmitShadmi/suzi-connect-public/issues",
         "license": "ISC",
         "icon": "icon.png",
         "keywords": [
@@ -77,7 +68,7 @@ def build(destination):
             "search",
             "pdf",
             "excel",
-            "desktop-commander",
+            "local-mcp",
         ],
         "server": {
             "type": "node",
@@ -114,6 +105,36 @@ def build(destination):
             shutil.copyfile(RUNTIME / name, stage / name)
         shutil.copyfile(RUNTIME.parent / "LICENSE", stage / "LICENSE")
         shutil.copyfile(RUNTIME / "icon.png", stage / "icon.png")
+        # The same archive opens as an extension or as a guided setup ZIP.
+        windows = (
+            "@echo off\nsetlocal\n"
+            "where node.exe >nul 2>&1\n"
+            "if errorlevel 1 (\n"
+            "  echo Install Node.js 22.18 or newer from https://nodejs.org and try again.\n"
+            "  pause\n  exit /b 1\n)\n"
+            'node.exe "%~dp0bin\\connect.mjs" setup\n'
+            'set "suzi_result=%errorlevel%"\npause\nexit /b %suzi_result%\n'
+        )
+        (stage / "Start Windows.cmd").write_bytes(windows.replace("\n", "\r\n").encode())
+        (stage / "Start Mac.command").write_bytes((
+            '#!/bin/sh\n'
+            'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"\n'
+            'if ! command -v node >/dev/null; then\n'
+            '  echo "Install Node.js 22.18 or newer from https://nodejs.org and try again."\n'
+            '  exit 1\nfi\n'
+            'exec node "$(dirname "$0")/bin/connect.mjs" setup\n'
+        ).encode())
+        (stage / "START HERE.txt").write_bytes((
+            "SUZI CONNECT   /   Quick setup\n\n"
+            "Keep this folder in place. This ZIP requires Node.js 22.18 or later.\n"
+            "Windows   Open Start Windows.cmd\n"
+            "macOS     Open Start Mac.command or run node bin/connect.mjs setup\n"
+            "Linux     Run node bin/connect.mjs setup from this folder\n\n"
+            "Press Enter to try a new demo project or enter an existing folder.\n"
+            "A local guide opens after the connection check. No app settings change.\n"
+            "Commands run with your user permissions. Review each request in your AI app.\n"
+            "Claude Desktop users can install the .mcpb release directly without Node.js.\n"
+        ).encode())
         # Stage only the runtime modules. Owner integrations, credentials and worktrees
         # are separate from the local distribution.
         for folder in ("bin", "src"):
@@ -160,7 +181,7 @@ def build(destination):
                         continue
                     info = ZipInfo(item.relative_to(stage).as_posix())
                     info.create_system = 3
-                    info.external_attr = 0o100644 << 16
+                    info.external_attr = (0o100755 if item.name == "Start Mac.command" else 0o100644) << 16
                     archive.writestr(
                         info, item.read_bytes(), compress_type=ZIP_DEFLATED
                     )
