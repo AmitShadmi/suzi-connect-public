@@ -16,12 +16,12 @@
   "license": "ISC",
   "dependencies": {
     "@e965/xlsx": "^0.20.3",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "fflate": "^0.8.4",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "pdf-lib": "^1.17.1",
-    "unpdf": "^3.0.0",
-    "ws": "^8.23.0",
+    "unpdf": "^3.1.0",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "type": "module",
